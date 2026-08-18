@@ -39,7 +39,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
               </div>
               <div class="form-group">
                 <label class="form-label">البريد الإلكتروني</label>
-                <input type="email" class="form-control" [(ngModel)]="adminRegData.email" name="admEmail" required placeholder="admin@autoparts.eg" dir="ltr" />
+                <input type="email" class="form-control" [(ngModel)]="adminRegData.email" name="admEmail" required placeholder="admin@shop.local" dir="ltr" />
               </div>
             </ng-container>
 

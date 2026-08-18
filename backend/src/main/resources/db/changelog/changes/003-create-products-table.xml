@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="003-create-products-table" author="carshop">
+        <createTable tableName="products">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_products"/>
+            </column>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name_ar" type="VARCHAR(200)"/>
+            <column name="description" type="VARCHAR(2000)"/>
+            <column name="price" type="DECIMAL(12, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="image_url" type="VARCHAR(1000)"/>
+            <column name="category_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_products_category" references="categories(id)"/>
+            </column>
+            <column name="brand" type="VARCHAR(100)"/>
+            <column name="part_number" type="VARCHAR(100)"/>
+            <column name="oem_number" type="VARCHAR(100)"/>
+            <column name="stock_quantity" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_oil" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="oil_viscosity" type="VARCHAR(50)"/>
+            <column name="oil_package_size" type="VARCHAR(50)"/>
+            <column name="featured" type="BOOLEAN" defaultValueBoolean="false"/>
+            <column name="specifications" type="VARCHAR(2000)"/>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <createIndex tableName="products" indexName="idx_products_category">
+            <column name="category_id"/>
+        </createIndex>
+        <createIndex tableName="products" indexName="idx_products_part_num">
+            <column name="part_number"/>
+        </createIndex>
+        <createIndex tableName="products" indexName="idx_products_is_oil">
+            <column name="is_oil"/>
+        </createIndex>
+        <createIndex tableName="products" indexName="idx_products_is_active">
+            <column name="is_active"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

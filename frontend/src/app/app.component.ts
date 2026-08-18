@@ -50,13 +50,13 @@ import { AuthService } from './core/services/auth.service';
         (closeDialog)="showAuthModal = false"
       ></app-auth-modal>
 
-      <!-- Global Footer -->
+      <!-- Clean Neutral Footer with Placeholders -->
       <footer class="app-footer">
         <div class="container footer-inner">
           <div class="footer-about">
-            <div class="footer-brand">متجر وورشة الأهرام لقطع غيار السيارات والزيوت</div>
+            <div class="footer-brand">[BUSINESS_NAME]</div>
             <p class="footer-desc">
-              خدمة توفير قطع الغيار الأصلية المعتمدة وزيوت المحركات المستوردة مع خدمات الفحص والصيانة الدورية والتوصيل لكافة المحافظات بنظام الدفع عند الاستلام كاش.
+              توفير قطع الغيار المعتمدة وزيوت المحركات وخدمات تسجيل الصيانة وتتبع العداد بنظام الدفع عند الاستلام كاش.
             </p>
           </div>
 
@@ -72,20 +72,20 @@ import { AuthService } from './core/services/auth.service';
             </div>
 
             <div class="footer-col">
-              <h4>خدمة العملاء والدعم</h4>
+              <h4>معلومات التواصل والدعم</h4>
               <ul>
-                <li><span>📍 مصر - القاهرة / الجيزة / الإسكندرية</span></li>
-                <li><span>📞 هاتف المتجر: 01000000000</span></li>
+                <li><span>📍 [SHOP_ADDRESS]</span></li>
+                <li><span>📞 [PHONE_NUMBER]</span></li>
+                <li><span>💬 [WHATSAPP_NUMBER]</span></li>
                 <li><span>💵 الدفع كاش عند استلام الشحنة</span></li>
-                <li><a href="https://facebook.com" target="_blank" rel="noopener">🌐 صفحة الفيسبوك الرسمية</a></li>
               </ul>
             </div>
           </div>
         </div>
 
         <div class="footer-bottom container">
-          <span>&copy; 2026 متجر وورشة الأهرام. جميع الحقوق محفوظة.</span>
-          <span class="tech-tag">Spring Boot 3.4 + Angular 22 + Java 25 (Zero Demo Data)</span>
+          <span>&copy; 2026 [BUSINESS_NAME]. جميع الحقوق محفوظة.</span>
+          <span class="tech-tag">Spring Boot 3 + Angular 22 + PostgreSQL + Liquibase</span>
         </div>
       </footer>
     </div>
@@ -95,7 +95,7 @@ import { AuthService } from './core/services/auth.service';
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      background-color: var(--bg-primary);
+      background-color: var(--color-bg);
     }
 
     .main-content {
@@ -103,8 +103,8 @@ import { AuthService } from './core/services/auth.service';
     }
 
     .app-footer {
-      background-color: var(--bg-secondary);
-      border-top: 1px solid var(--border-subtle);
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-border);
       padding: 3rem 0 1.5rem;
       margin-top: auto;
     }
@@ -119,12 +119,12 @@ import { AuthService } from './core/services/auth.service';
     .footer-brand {
       font-weight: 900;
       font-size: 1.15rem;
-      color: var(--accent-gold);
+      color: var(--color-primary);
       margin-bottom: 0.75rem;
     }
 
     .footer-desc {
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
       font-size: 0.9rem;
       line-height: 1.6;
     }
@@ -137,7 +137,7 @@ import { AuthService } from './core/services/auth.service';
     .footer-col h4 {
       font-size: 0.95rem;
       font-weight: 800;
-      color: #fff;
+      color: var(--color-text);
       margin-bottom: 0.75rem;
     }
 
@@ -147,7 +147,7 @@ import { AuthService } from './core/services/auth.service';
       flex-direction: column;
       gap: 0.5rem;
       font-size: 0.85rem;
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
     }
 
     .footer-col a {
@@ -156,28 +156,28 @@ import { AuthService } from './core/services/auth.service';
     }
 
     .footer-col a:hover {
-      color: var(--accent-gold);
+      color: var(--color-primary);
     }
 
     .footer-bottom {
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--color-border-subtle);
       padding-top: 1.5rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 0.8rem;
-      color: var(--text-muted);
+      color: var(--color-text-muted);
       flex-wrap: wrap;
       gap: 1rem;
     }
 
     .tech-tag {
       font-family: var(--font-mono);
-      color: var(--accent-gold);
-      background: var(--bg-tertiary);
+      color: var(--color-primary);
+      background: var(--color-surface-hover);
       padding: 0.2rem 0.6rem;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--color-border);
     }
 
     @media (max-width: 768px) {
