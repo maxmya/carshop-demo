@@ -106,7 +106,7 @@ import { AuthService } from '../../core/services/auth.service';
 
           <div class="user-profile-menu" *ngIf="authService.isLoggedIn()">
             <span class="user-name">{{ authService.currentUser()?.fullName || authService.currentUser()?.username }}</span>
-            <button type="button" class="logout-btn" (click)="authService.logout()">خروج</button>
+            <button type="button" class="logout-btn" (click)="onLogout()">خروج</button>
           </div>
         </div>
       </div>
@@ -314,5 +314,10 @@ export class NavbarComponent {
   selectTab(tab: 'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin'): void {
     this.currentTab = tab;
     this.viewChange.emit(tab);
+  }
+
+  onLogout(): void {
+    this.authService.logout();
+    this.selectTab('catalog');
   }
 }

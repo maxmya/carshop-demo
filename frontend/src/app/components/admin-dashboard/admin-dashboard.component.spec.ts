@@ -2,13 +2,18 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { AdminDashboardComponent } from './admin-dashboard.component';
+import { AuthService } from '../../core/services/auth.service';
 
 describe('AdminDashboardComponent', () => {
   let component: AdminDashboardComponent;
   let fixture: ComponentFixture<AdminDashboardComponent>;
   let httpMock: HttpTestingController;
+  let authService: AuthService;
 
   beforeEach(async () => {
+    localStorage.setItem('auth_user', JSON.stringify({ id: 1, username: 'admin', role: 'ROLE_ADMIN', email: 'admin@shop.local' }));
+    localStorage.setItem('auth_token', 'mock-admin-token');
+
     await TestBed.configureTestingModule({
       imports: [AdminDashboardComponent],
       providers: [
@@ -20,9 +25,10 @@ describe('AdminDashboardComponent', () => {
     fixture = TestBed.createComponent(AdminDashboardComponent);
     component = fixture.componentInstance;
     httpMock = TestBed.inject(HttpTestingController);
+    authService = TestBed.inject(AuthService);
     fixture.detectChanges();
 
-    // Flush initial requests triggered by ngOnInit
+    // Flush initial requests triggered by ngOnInit when admin
     const reqProducts = httpMock.expectOne('http://localhost:8080/api/admin/products');
     reqProducts.flush({ success: true, message: 'OK', data: [] });
 
@@ -43,6 +49,7 @@ describe('AdminDashboardComponent', () => {
   });
 
   afterEach(() => {
+    localStorage.clear();
     httpMock.verify();
   });
 

@@ -14,6 +14,10 @@ describe('AppComponent', () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    localStorage.clear();
+  });
+
   it('should create the app', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
@@ -26,11 +30,27 @@ describe('AppComponent', () => {
     expect(app.activeTab).toEqual('catalog');
   });
 
-  it('should toggle active tab', () => {
+  it('should redirect unauthenticated users to auth modal on protected tabs', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
+    fixture.detectChanges();
+
+    app.onViewChange('admin');
+    expect(app.showAuthModal).toBe(true);
+    expect(app.activeTab).toEqual('catalog');
+  });
+
+  it('should allow navigation when authenticated as admin', () => {
+    localStorage.setItem('auth_user', JSON.stringify({ id: 1, username: 'admin', role: 'ROLE_ADMIN', email: 'admin@shop.local' }));
+    localStorage.setItem('auth_token', 'mock-admin-token');
+
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    fixture.detectChanges();
+
     app.onViewChange('admin');
     expect(app.activeTab).toEqual('admin');
+
     app.onViewChange('vehicles');
     expect(app.activeTab).toEqual('vehicles');
   });
