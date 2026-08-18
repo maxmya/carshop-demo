@@ -109,9 +109,11 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
       max-width: 440px;
       padding: 2rem;
       position: relative;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-strong);
+      background-color: var(--color-surface);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-strong);
       border-radius: var(--radius-lg);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
     }
 
     .modal-close-btn {

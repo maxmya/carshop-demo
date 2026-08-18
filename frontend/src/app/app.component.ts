@@ -85,7 +85,10 @@ import { AuthService } from './core/services/auth.service';
 
         <div class="footer-bottom container">
           <span>&copy; 2026 [BUSINESS_NAME]. جميع الحقوق محفوظة.</span>
-          <span class="tech-tag">Spring Boot 3 + Angular 22 + PostgreSQL + Liquibase</span>
+          <div class="footer-bottom-actions">
+            <a (click)="activeTab = 'admin'" class="admin-discreet-link">دخول الإدارة</a>
+            <span class="tech-tag">Spring Boot 3 + Angular 22 + PostgreSQL + Liquibase</span>
+          </div>
         </div>
       </footer>
     </div>
@@ -169,6 +172,24 @@ import { AuthService } from './core/services/auth.service';
       color: var(--color-text-muted);
       flex-wrap: wrap;
       gap: 1rem;
+    }
+
+    .footer-bottom-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .admin-discreet-link {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      text-decoration: underline;
+      transition: color var(--transition-fast);
+    }
+
+    .admin-discreet-link:hover {
+      color: var(--color-primary);
     }
 
     .tech-tag {

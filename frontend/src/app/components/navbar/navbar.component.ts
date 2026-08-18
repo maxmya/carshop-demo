@@ -19,7 +19,7 @@ import { AuthService } from '../../core/services/auth.service';
           </div>
         </div>
 
-        <!-- Navigation Links -->
+        <!-- Navigation Links (Customer Views) -->
         <nav class="nav-links">
           <button
             type="button"
@@ -57,14 +57,15 @@ import { AuthService } from '../../core/services/auth.service';
 
         <!-- Right / Action Controls -->
         <div class="nav-actions">
-          <!-- Admin Portal Switcher -->
+          <!-- Admin Portal Access: Only displayed if currently logged in as Administrator -->
           <button
+            *ngIf="authService.isAdmin()"
             type="button"
             class="portal-btn"
             [class.active]="currentTab === 'admin'"
             (click)="selectTab('admin')"
           >
-            لوحة الإدارة
+            ⚙️ لوحة الإدارة
           </button>
 
           <!-- Shopping Cart Trigger (COD) -->
