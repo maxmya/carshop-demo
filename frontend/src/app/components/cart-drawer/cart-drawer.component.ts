@@ -1,51 +1,90 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { CartService } from '../../core/services/cart.service';
+import { OrderService } from '../../core/services/order.service';
+import { AuthService } from '../../core/services/auth.service';
 import { CartItem } from '../../core/models/cart.model';
+import { Order, OrderRequest } from '../../core/models/order.model';
 import { ImageHelper } from '../../core/utils/image-fallback';
 
 @Component({
   selector: 'app-cart-drawer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   template: `
     <div class="drawer-overlay" *ngIf="cartService.isOpen()" (click)="cartService.closeCart()">
       <aside class="cart-drawer" (click)="$event.stopPropagation()">
         <!-- Header -->
         <div class="drawer-header">
           <div class="header-title">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="9" cy="21" r="1"></circle>
-              <circle cx="20" cy="21" r="1"></circle>
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-            </svg>
-            <h3>Your Order</h3>
-            <span class="count-pill">({{ cartService.itemCount() }})</span>
+            <span class="cart-icon">🛒</span>
+            <h3>سلة المشتريات</h3>
+            <span class="count-pill">({{ cartService.itemCount() }} قطع)</span>
           </div>
           <button class="close-btn" (click)="cartService.closeCart()">✕</button>
         </div>
 
-        <!-- Items Container -->
+        <!-- Content -->
         <div class="drawer-content">
-          <div class="empty-state" *ngIf="cartService.items().length === 0">
-            <div class="empty-icon">🏎️</div>
-            <h4>Your cart is empty</h4>
-            <p>Explore high performance vehicles and parts in our catalog.</p>
-            <button class="btn btn-primary btn-sm" (click)="cartService.closeCart()">Browse Catalog</button>
+          <!-- Empty State -->
+          <div class="empty-state" *ngIf="cartService.items().length === 0 && !lastCreatedOrder">
+            <div class="empty-icon">📦</div>
+            <h4>سلة المشتريات فارغة</h4>
+            <p>تصفح قطع الغيار والزيوت المعتمدة وأضف ما تحتاجه لسلتك.</p>
+            <button class="btn btn-primary btn-sm" (click)="cartService.closeCart()">تصفح الكتالوج</button>
           </div>
 
-          <div class="cart-items-list" *ngIf="cartService.items().length > 0">
+          <!-- Order Placement Success View -->
+          <div class="order-success-card" *ngIf="lastCreatedOrder">
+            <div class="success-icon">✓</div>
+            <h3>تم تأكيد طلبك بنجاح!</h3>
+            <p class="order-num-text">رقم الطلب: <strong>{{ lastCreatedOrder.orderNumber }}</strong></p>
+            <div class="cod-badge">
+              <span>طريقة الدفع:</span>
+              <strong>كاش عند الاستلام (COD)</strong>
+            </div>
+            <div class="order-summary-box">
+              <div class="summary-line">
+                <span>اسم المستلم:</span>
+                <span>{{ lastCreatedOrder.customerName }}</span>
+              </div>
+              <div class="summary-line">
+                <span>رقم الهاتف:</span>
+                <span dir="ltr">{{ lastCreatedOrder.customerPhone }}</span>
+              </div>
+              <div class="summary-line">
+                <span>عنوان التوصيل:</span>
+                <span>{{ lastCreatedOrder.deliveryAddress }}</span>
+              </div>
+              <div class="summary-line total-line">
+                <span>إجمالي المبلغ المطلوب:</span>
+                <span class="price-tag">
+                  <span>{{ lastCreatedOrder.totalAmount | number:'1.2-2' }}</span>
+                  <span class="price-currency">ج.م</span>
+                </span>
+              </div>
+            </div>
+            <p class="dispatch-note">سيتواصل معك مندوبنا لتأكيد موعد التسليم والتوصيل لباب بيتك.</p>
+            <button class="btn btn-primary" (click)="resetSuccessAndClose()">متابعة التسوق</button>
+          </div>
+
+          <!-- Items List (When Cart has items and not showing checkout form yet) -->
+          <div class="cart-items-list" *ngIf="cartService.items().length > 0 && !showCheckoutForm && !lastCreatedOrder">
             <div class="cart-item-card" *ngFor="let item of cartService.items()">
               <img
                 [src]="getItemImage(item)"
-                [alt]="item.product.name"
+                [alt]="item.product.nameAr || item.product.name"
                 class="item-img"
                 (error)="onImageError($event, item)"
               />
               <div class="item-details">
-                <div class="item-brand">{{ item.product.brand }}</div>
-                <h5 class="item-title">{{ item.product.name }}</h5>
-                <div class="item-price">\${{ item.product.price | number:'1.2-2' }}</div>
+                <div class="item-brand">{{ item.product.brand || 'أصلي' }}</div>
+                <h5 class="item-title">{{ item.product.nameAr || item.product.name }}</h5>
+                <div class="item-price price-tag">
+                  <span>{{ item.product.price | number:'1.2-2' }}</span>
+                  <span class="price-currency">ج.م</span>
+                </div>
 
                 <div class="item-controls">
                   <div class="qty-pill">
@@ -53,46 +92,86 @@ import { ImageHelper } from '../../core/utils/image-fallback';
                     <span class="qty-val">{{ item.quantity }}</span>
                     <button class="qty-btn" (click)="cartService.updateQuantity(item.product.id, item.quantity + 1)" [disabled]="item.quantity >= item.product.stockQuantity">+</button>
                   </div>
-                  <button class="remove-btn" (click)="cartService.removeFromCart(item.product.id)">Remove</button>
+                  <button class="remove-btn" (click)="cartService.removeFromCart(item.product.id)">حذف</button>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- Checkout Form (Cash on Delivery) -->
+          <div class="checkout-form-container" *ngIf="cartService.items().length > 0 && showCheckoutForm && !lastCreatedOrder">
+            <div class="checkout-header">
+              <h4>بيانات التوصيل والدفع عند الاستلام</h4>
+              <button class="btn-link" (click)="showCheckoutForm = false">← العودة للسلة</button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">الاسم بالكامل *</label>
+              <input type="text" class="form-control" [(ngModel)]="customerName" placeholder="مثال: أحمد محمد علي" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">رقم الموبايل المصري *</label>
+              <input type="tel" class="form-control" [(ngModel)]="customerPhone" placeholder="010xxxxxxxx أو 011xxxxxxxx" dir="ltr" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">عنوان التوصيل بالتفصيل *</label>
+              <textarea class="form-control" [(ngModel)]="deliveryAddress" rows="2" placeholder="المحافظة، المدينة، اسم الشارع، رقم العقار والشقة"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ملاحظات إضافية للطلب (اختياري)</label>
+              <input type="text" class="form-control" [(ngModel)]="orderNotes" placeholder="مثال: الاتصال قبل الوصول بنصف ساعة" />
+            </div>
+
+            <div class="checkout-error" *ngIf="errorMessage">
+              {{ errorMessage }}
             </div>
           </div>
         </div>
 
         <!-- Footer -->
-        <div class="drawer-footer" *ngIf="cartService.items().length > 0">
+        <div class="drawer-footer" *ngIf="cartService.items().length > 0 && !lastCreatedOrder">
           <div class="summary-row">
-            <span>Subtotal</span>
-            <span class="summary-val">\${{ cartService.subtotal() | number:'1.2-2' }}</span>
+            <span>المجموع الفرعي:</span>
+            <span class="price-tag">
+              <span>{{ cartService.subtotal() | number:'1.2-2' }}</span>
+              <span class="price-currency">ج.م</span>
+            </span>
           </div>
           <div class="summary-row">
-            <span>Estimated Shipping</span>
-            <span class="summary-free">FREE</span>
+            <span>مصاريف الشحن:</span>
+            <span class="summary-free">مجاناً (عرض خاص)</span>
           </div>
           <div class="summary-row total-row">
-            <span>Total</span>
-            <span class="total-val">\${{ cartService.subtotal() | number:'1.2-2' }}</span>
+            <span>الإجمالي المطلوب:</span>
+            <span class="total-val price-tag">
+              <span>{{ cartService.subtotal() | number:'1.2-2' }}</span>
+              <span class="price-currency">ج.م</span>
+            </span>
           </div>
 
-          <button class="btn btn-accent btn-lg checkout-btn" (click)="checkout()">
-            Proceed to Checkout
+          <button
+            *ngIf="!showCheckoutForm"
+            class="btn btn-primary btn-lg checkout-btn"
+            (click)="proceedToCheckoutForm()"
+          >
+            متابعة إتمام الطلب (دفع عند الاستلام)
           </button>
 
-          <button class="clear-btn" (click)="cartService.clearCart()">
-            Clear Shopping Cart
+          <button
+            *ngIf="showCheckoutForm"
+            class="btn btn-primary btn-lg checkout-btn"
+            [disabled]="isSubmitting"
+            (click)="submitCodOrder()"
+          >
+            {{ isSubmitting ? 'جاري تأكيد الطلب...' : 'تأكيد الطلب الآن كاش' }}
           </button>
-        </div>
 
-        <!-- Order Success Modal Overlay -->
-        <div class="order-success-overlay" *ngIf="orderSuccess">
-          <div class="success-box">
-            <div class="success-icon">✓</div>
-            <h3>Order Placed Successfully!</h3>
-            <p>Thank you for purchasing from Apex Carshop. Your simulated order has been registered.</p>
-            <div class="order-total-badge">Total Paid: \${{ lastOrderTotal | number:'1.2-2' }}</div>
-            <button class="btn btn-primary" (click)="closeSuccess()">Done</button>
-          </div>
+          <button class="clear-btn" *ngIf="!showCheckoutForm" (click)="cartService.clearCart()">
+            تفريغ السلة بالكامل
+          </button>
         </div>
       </aside>
     </div>
@@ -104,33 +183,27 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       left: 0;
       width: 100vw;
       height: 100vh;
-      background-color: rgba(4, 7, 14, 0.7);
+      background-color: rgba(0, 0, 0, 0.75);
       backdrop-filter: blur(4px);
       z-index: 1100;
       display: flex;
-      justify-content: flex-end;
+      justify-content: flex-start;
     }
 
     .cart-drawer {
       width: 440px;
       max-width: 100vw;
       height: 100%;
-      background-color: var(--bg-surface);
-      border-left: 1px solid var(--border-subtle);
+      background-color: var(--bg-secondary);
+      border-right: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      box-shadow: var(--shadow-xl);
-      animation: slideDrawer 0.25s ease-out;
+      box-shadow: var(--shadow-lg);
       position: relative;
     }
 
-    @keyframes slideDrawer {
-      from { transform: translateX(100%); }
-      to { transform: translateX(0); }
-    }
-
     .drawer-header {
-      padding: var(--space-lg);
+      padding: 1.25rem;
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
@@ -144,69 +217,55 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     }
 
     .header-title h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
     }
 
     .count-pill {
-      color: var(--accent-cyan);
+      color: var(--accent-gold);
       font-weight: 700;
+      font-size: 0.85rem;
     }
 
     .close-btn {
       background: transparent;
       border: none;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       font-size: 1.1rem;
       cursor: pointer;
       padding: 4px;
-      border-radius: var(--radius-sm);
-    }
-
-    .close-btn:hover {
-      color: var(--text-main);
     }
 
     .drawer-content {
       flex: 1;
       overflow-y: auto;
-      padding: var(--space-lg);
+      padding: 1.25rem;
     }
 
     .empty-state {
       text-align: center;
-      padding: var(--space-2xl) 0;
+      padding: 3rem 1rem;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: var(--space-md);
+      gap: 0.75rem;
     }
 
     .empty-icon {
       font-size: 3rem;
     }
 
-    .empty-state h4 {
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    .empty-state p {
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      max-width: 240px;
-    }
-
     .cart-items-list {
       display: flex;
       flex-direction: column;
-      gap: var(--space-md);
+      gap: 0.75rem;
     }
 
     .cart-item-card {
       display: flex;
-      gap: var(--space-md);
-      background-color: var(--bg-surface-elevated);
+      gap: 0.75rem;
+      background-color: var(--bg-tertiary);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       padding: 0.75rem;
@@ -217,7 +276,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       height: 70px;
       object-fit: cover;
       border-radius: var(--radius-sm);
-      background-color: #080b12;
+      background-color: #0b1118;
     }
 
     .item-details {
@@ -229,35 +288,27 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .item-brand {
       font-size: 0.7rem;
       font-weight: 700;
-      color: var(--accent-cyan);
-      text-transform: uppercase;
+      color: var(--accent-gold);
     }
 
     .item-title {
       font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-main);
-      line-height: 1.2;
-      margin: 2px 0 4px;
-    }
-
-    .item-price {
       font-weight: 700;
-      color: var(--text-main);
-      font-size: 0.9rem;
+      color: #fff;
+      margin: 2px 0 4px;
     }
 
     .item-controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 6px;
+      margin-top: auto;
     }
 
     .qty-pill {
       display: flex;
       align-items: center;
-      background-color: var(--bg-surface);
+      background-color: var(--bg-secondary);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
     }
@@ -265,44 +316,140 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .qty-btn {
       background: transparent;
       border: none;
-      color: var(--text-main);
+      color: #fff;
       width: 24px;
       height: 24px;
       cursor: pointer;
       font-weight: 700;
     }
 
-    .qty-btn:hover:not(:disabled) {
-      color: var(--accent-cyan);
-    }
-
-    .qty-btn:disabled {
-      opacity: 0.3;
-    }
-
     .qty-val {
       font-size: 0.8rem;
-      font-weight: 700;
+      font-weight: 800;
       padding: 0 6px;
     }
 
     .remove-btn {
       background: transparent;
       border: none;
-      color: var(--accent-rose);
+      color: var(--status-danger);
       font-size: 0.75rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .remove-btn:hover {
-      text-decoration: underline;
+    .checkout-form-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .checkout-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .checkout-header h4 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+    }
+
+    .btn-link {
+      background: transparent;
+      border: none;
+      color: var(--accent-blue);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .checkout-error {
+      background: var(--status-danger-bg);
+      color: var(--status-danger);
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .order-success-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1.5rem 0;
+    }
+
+    .success-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--status-success-bg);
+      color: var(--status-success);
+      border: 2px solid var(--status-success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      font-weight: 900;
+    }
+
+    .order-num-text {
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .cod-badge {
+      background: var(--accent-gold-subtle);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--accent-gold);
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .order-summary-box {
+      width: 100%;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      text-align: right;
+      font-size: 0.85rem;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-secondary);
+    }
+
+    .summary-line.total-line {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 0.5rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .dispatch-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
     }
 
     .drawer-footer {
-      padding: var(--space-lg);
+      padding: 1.25rem;
       border-top: 1px solid var(--border-subtle);
-      background-color: var(--bg-surface-elevated);
+      background-color: var(--bg-tertiary);
       display: flex;
       flex-direction: column;
       gap: 0.6rem;
@@ -312,30 +459,25 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       display: flex;
       justify-content: space-between;
       font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .summary-val {
-      color: var(--text-main);
-      font-weight: 600;
+      color: var(--text-secondary);
     }
 
     .summary-free {
-      color: var(--accent-emerald);
-      font-weight: 700;
+      color: var(--status-success);
+      font-weight: 800;
     }
 
     .total-row {
       font-size: 1.1rem;
       font-weight: 800;
-      color: var(--text-main);
+      color: #fff;
       border-top: 1px solid var(--border-subtle);
       padding-top: 0.6rem;
-      margin-top: 0.3rem;
+      margin-top: 0.25rem;
     }
 
     .total-val {
-      color: var(--accent-cyan);
+      color: var(--accent-gold);
     }
 
     .checkout-btn {
@@ -346,80 +488,92 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .clear-btn {
       background: transparent;
       border: none;
-      color: var(--text-dim);
-      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
       cursor: pointer;
       text-align: center;
       margin-top: 0.2rem;
     }
 
     .clear-btn:hover {
-      color: var(--accent-rose);
-    }
-
-    .order-success-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: var(--bg-surface);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: var(--space-lg);
-      z-index: 10;
-    }
-
-    .success-box {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-md);
-    }
-
-    .success-icon {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background-color: var(--accent-emerald);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      font-weight: 800;
-    }
-
-    .order-total-badge {
-      background-color: var(--bg-surface-elevated);
-      padding: 0.5rem 1rem;
-      border-radius: var(--radius-md);
-      font-weight: 700;
-      color: var(--accent-cyan);
-    }
-
-    .icon {
-      width: 18px;
-      height: 18px;
+      color: var(--status-danger);
     }
   `]
 })
 export class CartDrawerComponent {
   cartService = inject(CartService);
+  orderService = inject(OrderService);
+  authService = inject(AuthService);
 
-  orderSuccess = false;
-  lastOrderTotal = 0;
+  showCheckoutForm = false;
+  isSubmitting = false;
+  errorMessage = '';
 
-  checkout(): void {
-    this.lastOrderTotal = this.cartService.subtotal();
-    this.orderSuccess = true;
-    this.cartService.clearCart();
+  customerName = '';
+  customerPhone = '';
+  deliveryAddress = '';
+  orderNotes = '';
+
+  lastCreatedOrder: Order | null = null;
+
+  proceedToCheckoutForm(): void {
+    const user = this.authService.currentUser();
+    if (user) {
+      this.customerName = user.fullName || user.username || '';
+      this.customerPhone = user.phone || '';
+    }
+    this.showCheckoutForm = true;
+    this.errorMessage = '';
   }
 
-  closeSuccess(): void {
-    this.orderSuccess = false;
+  submitCodOrder(): void {
+    if (!this.customerName.trim()) {
+      this.errorMessage = 'يرجى إدخال اسم العميل بالكامل';
+      return;
+    }
+    if (!this.customerPhone.trim() || this.customerPhone.trim().length < 10) {
+      this.errorMessage = 'يرجى إدخال رقم هاتف محمول مصري صحيح';
+      return;
+    }
+    if (!this.deliveryAddress.trim()) {
+      this.errorMessage = 'يرجى إدخال عنوان التوصيل بالتفصيل';
+      return;
+    }
+
+    const items = this.cartService.items().map(i => ({
+      productId: i.product.id,
+      quantity: i.quantity
+    }));
+
+    const req: OrderRequest = {
+      customerName: this.customerName.trim(),
+      customerPhone: this.customerPhone.trim(),
+      deliveryAddress: this.deliveryAddress.trim(),
+      orderNotes: this.orderNotes.trim() || undefined,
+      items
+    };
+
+    this.isSubmitting = true;
+    this.errorMessage = '';
+
+    this.orderService.createOrder(req).subscribe({
+      next: res => {
+        this.isSubmitting = false;
+        if (res.data) {
+          this.lastCreatedOrder = res.data;
+          this.cartService.clearCart();
+        }
+      },
+      error: err => {
+        this.isSubmitting = false;
+        this.errorMessage = err.error?.message || 'تعذر إتمام الطلب، تأكد من تسجيل الدخول وتوافر الكميات بالمخزن';
+      }
+    });
+  }
+
+  resetSuccessAndClose(): void {
+    this.lastCreatedOrder = null;
+    this.showCheckoutForm = false;
     this.cartService.closeCart();
   }
 
@@ -427,13 +581,13 @@ export class CartDrawerComponent {
     if (item.product.imageUrl && item.product.imageUrl.startsWith('data:image')) {
       return item.product.imageUrl;
     }
-    return item.product.imageUrl || ImageHelper.getFallbackImage(item.product.sku, item.product.categoryName);
+    return item.product.imageUrl || ImageHelper.getFallbackImage(item.product.partNumber || item.product.name, item.product.categoryName, item.product.isOil);
   }
 
   onImageError(event: Event, item: CartItem): void {
     const target = event.target as HTMLImageElement;
     if (target) {
-      target.src = ImageHelper.getFallbackImage(item.product.sku, item.product.categoryName);
+      target.src = ImageHelper.getFallbackImage(item.product.partNumber || item.product.name, item.product.categoryName, item.product.isOil);
     }
   }
 }

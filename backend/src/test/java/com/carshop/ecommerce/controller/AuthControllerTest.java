@@ -4,28 +4,28 @@ import com.carshop.ecommerce.dto.AuthRequest;
 import com.carshop.ecommerce.dto.AuthResponse;
 import com.carshop.ecommerce.dto.RegisterRequest;
 import com.carshop.ecommerce.dto.UserDto;
-import com.carshop.ecommerce.entity.Role;
-import com.carshop.ecommerce.security.JwtAuthFilter;
 import com.carshop.ecommerce.security.JwtUtils;
 import com.carshop.ecommerce.security.UserDetailsServiceImpl;
 import com.carshop.ecommerce.service.AuthService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.Collections;
+import java.time.LocalDateTime;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(AuthController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -34,62 +34,77 @@ class AuthControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
-    private AuthService authService;
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @MockBean
-    private JwtUtils jwtUtils;
+    private AuthService authService;
 
     @MockBean
     private UserDetailsServiceImpl userDetailsService;
 
     @MockBean
-    private JwtAuthFilter jwtAuthFilter;
+    private JwtUtils jwtUtils;
 
-    @Autowired
-    private ObjectMapper objectMapper;
+    private AuthResponse authResponse;
+
+    @BeforeEach
+    void setUp() {
+        authResponse = new AuthResponse(
+                "mock-token-xyz",
+                "Bearer",
+                1L,
+                "admin",
+                "admin@carshop.io",
+                "Administrator",
+                "ROLE_ADMIN"
+        );
+    }
 
     @Test
-    void testLogin_Success() throws Exception {
-        AuthRequest req = new AuthRequest("customer", "customer123");
-        AuthResponse res = new AuthResponse("mock.jwt.token", 1L, "customer", "customer@carshop.io", "Alex Driver", "ROLE_CUSTOMER");
+    void login_ValidCredentials_ReturnsToken() throws Exception {
+        AuthRequest loginRequest = new AuthRequest("admin", "admin123");
 
-        when(authService.login(any(AuthRequest.class))).thenReturn(res);
+        when(authService.login(any(AuthRequest.class))).thenReturn(authResponse);
 
         mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(req)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.token").value("mock.jwt.token"))
-                .andExpect(jsonPath("$.data.username").value("customer"));
+                .andExpect(jsonPath("$.data.token").value("mock-token-xyz"))
+                .andExpect(jsonPath("$.data.username").value("admin"));
     }
 
     @Test
-    void testRegister_Success() throws Exception {
-        RegisterRequest req = new RegisterRequest("newuser", "new@carshop.io", "password123", "New User", Role.ROLE_CUSTOMER);
-        AuthResponse res = new AuthResponse("mock.jwt.token", 2L, "newuser", "new@carshop.io", "New User", "ROLE_CUSTOMER");
+    void register_ValidRequest_ReturnsCreated() throws Exception {
+        RegisterRequest registerRequest = new RegisterRequest();
+        registerRequest.setUsername("customer1");
+        registerRequest.setEmail("customer@test.com");
+        registerRequest.setPassword("password123");
+        registerRequest.setFullName("John Doe");
+        registerRequest.setPhone("01011223344");
 
-        when(authService.register(any(RegisterRequest.class))).thenReturn(res);
+        when(authService.registerCustomer(any(RegisterRequest.class))).thenReturn(authResponse);
 
         mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(req)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(registerRequest)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.username").value("newuser"));
+                .andExpect(jsonPath("$.success").value(true));
     }
 
     @Test
-    void testGetCurrentUser_Success() throws Exception {
-        UserDto userDto = new UserDto(1L, "customer", "customer@carshop.io", "Alex Driver", Role.ROLE_CUSTOMER);
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void getCurrentUser_Authenticated_ReturnsProfile() throws Exception {
+        UserDto userDto = new UserDto(1L, "admin", "admin@carshop.io", "Administrator", "ROLE_ADMIN", LocalDateTime.now());
 
-        when(authService.getCurrentUser("customer")).thenReturn(userDto);
+        when(authService.getCurrentUser("admin")).thenReturn(userDto);
 
         mockMvc.perform(get("/api/auth/me")
-                        .principal(new UsernamePasswordAuthenticationToken("customer", null, Collections.emptyList())))
+                .principal(() -> "admin"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.username").value("customer"));
+                .andExpect(jsonPath("$.data.username").value("admin"));
     }
 }

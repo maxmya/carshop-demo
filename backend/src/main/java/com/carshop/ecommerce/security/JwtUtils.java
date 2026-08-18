@@ -30,9 +30,13 @@ public class JwtUtils {
     }
 
     public String generateToken(UserDetails userDetails, String role) {
+        return generateToken(userDetails.getUsername(), role);
+    }
+
+    public String generateToken(String username, String role) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("role", role);
-        return generateToken(claims, userDetails.getUsername());
+        return generateToken(claims, username);
     }
 
     public String generateToken(Map<String, Object> claims, String subject) {

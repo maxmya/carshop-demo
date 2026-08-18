@@ -1,8 +1,20 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { ApiResponse } from '../models/api.model';
-import { AuthResponse, LoginRequest, RegisterRequest, User } from '../models/user.model';
+import { ApiResponse, AuthResponse, User } from '../models/user.model';
+
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  username: string;
+  email: string;
+  password: string;
+  fullName: string;
+  phone: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -20,18 +32,6 @@ export class AuthService {
   isLoggedIn = computed(() => !!this.currentUserSignal());
   isAdmin = computed(() => this.currentUserSignal()?.role === 'ROLE_ADMIN');
   isCustomer = computed(() => this.currentUserSignal()?.role === 'ROLE_CUSTOMER');
-
-  constructor() {
-    // If no user is stored, auto-login as customer for seamless preview
-    if (!this.currentUserSignal()) {
-      this.quickSwitchRole('ROLE_CUSTOMER').subscribe({
-        error: () => {
-          // In case backend is not ready, set local fallback user
-          this.setLocalFallback('ROLE_CUSTOMER');
-        }
-      });
-    }
-  }
 
   login(request: LoginRequest): Observable<ApiResponse<AuthResponse>> {
     return this.http.post<ApiResponse<AuthResponse>>(`${this.apiUrl}/login`, request).pipe(
@@ -53,21 +53,29 @@ export class AuthService {
     );
   }
 
-  quickSwitchRole(role: 'ROLE_ADMIN' | 'ROLE_CUSTOMER'): Observable<ApiResponse<AuthResponse>> {
-    const creds: LoginRequest = role === 'ROLE_ADMIN'
-      ? { username: 'admin', password: 'admin123' }
-      : { username: 'customer', password: 'customer123' };
-
-    return this.login(creds);
+  bootstrapAdmin(request: RegisterRequest): Observable<ApiResponse<AuthResponse>> {
+    return this.http.post<ApiResponse<AuthResponse>>(`${this.apiUrl}/bootstrap-admin`, request).pipe(
+      tap(res => {
+        if (res.success && res.data) {
+          this.setSession(res.data);
+        }
+      })
+    );
   }
 
-  setLocalFallback(role: 'ROLE_ADMIN' | 'ROLE_CUSTOMER'): void {
-    const fallbackUser: User = role === 'ROLE_ADMIN'
-      ? { id: 1, username: 'admin', email: 'admin@carshop.io', fullName: 'Shop Administrator', role: 'ROLE_ADMIN' }
-      : { id: 2, username: 'customer', email: 'customer@carshop.io', fullName: 'Alex Driver', role: 'ROLE_CUSTOMER' };
+  checkHasAdmin(): Observable<ApiResponse<{ hasAdmin: boolean }>> {
+    return this.http.get<ApiResponse<{ hasAdmin: boolean }>>(`${this.apiUrl}/has-admin`);
+  }
 
-    this.currentUserSignal.set(fallbackUser);
-    localStorage.setItem('auth_user', JSON.stringify(fallbackUser));
+  fetchCurrentUser(): Observable<ApiResponse<User>> {
+    return this.http.get<ApiResponse<User>>(`${this.apiUrl}/me`).pipe(
+      tap(res => {
+        if (res.success && res.data) {
+          this.currentUserSignal.set(res.data);
+          localStorage.setItem('auth_user', JSON.stringify(res.data));
+        }
+      })
+    );
   }
 
   logout(): void {

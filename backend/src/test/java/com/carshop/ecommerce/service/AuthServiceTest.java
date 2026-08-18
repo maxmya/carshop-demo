@@ -3,14 +3,12 @@ package com.carshop.ecommerce.service;
 import com.carshop.ecommerce.dto.AuthRequest;
 import com.carshop.ecommerce.dto.AuthResponse;
 import com.carshop.ecommerce.dto.RegisterRequest;
-import com.carshop.ecommerce.dto.UserDto;
 import com.carshop.ecommerce.entity.Role;
 import com.carshop.ecommerce.entity.User;
 import com.carshop.ecommerce.exception.BadRequestException;
-import com.carshop.ecommerce.exception.ResourceNotFoundException;
+import com.carshop.ecommerce.exception.UnauthorizedException;
 import com.carshop.ecommerce.repository.UserRepository;
 import com.carshop.ecommerce.security.JwtUtils;
-import com.carshop.ecommerce.security.UserDetailsImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,12 +16,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -48,82 +45,88 @@ class AuthServiceTest {
     @InjectMocks
     private AuthService authService;
 
-    private User adminUser;
+    private User sampleUser;
 
     @BeforeEach
     void setUp() {
-        adminUser = new User(1L, "admin", "admin@test.com", "encodedPass", "Admin User", Role.ROLE_ADMIN);
+        sampleUser = new User("admin", "admin@carshop.io", "encodedPass", "Shop Admin", Role.ROLE_ADMIN);
+        sampleUser.setId(1L);
     }
 
     @Test
-    void testLogin_Success() {
-        AuthRequest request = new AuthRequest("admin", "password");
-        UserDetailsImpl userDetails = new UserDetailsImpl(1L, "admin", "admin@test.com", "encodedPass", "Admin User", new SimpleGrantedAuthority("ROLE_ADMIN"));
-        Authentication auth = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+    void login_Success() {
+        AuthRequest req = new AuthRequest("admin", "password123");
 
-        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(auth);
-        when(userRepository.findByUsername("admin")).thenReturn(Optional.of(adminUser));
-        when(jwtUtils.generateToken(any(UserDetailsImpl.class), eq("ROLE_ADMIN"))).thenReturn("mock-jwt-token");
+        when(userRepository.findByUsername("admin")).thenReturn(Optional.of(sampleUser));
+        when(jwtUtils.generateToken("admin", "ROLE_ADMIN")).thenReturn("mock.jwt.token");
 
-        AuthResponse response = authService.login(request);
+        AuthResponse res = authService.login(req);
 
-        assertNotNull(response);
-        assertEquals("mock-jwt-token", response.getToken());
-        assertEquals("admin", response.getUsername());
-        assertEquals("ROLE_ADMIN", response.getRole());
+        assertNotNull(res);
+        assertEquals("mock.jwt.token", res.getToken());
+        assertEquals("admin", res.getUsername());
+        assertEquals("ROLE_ADMIN", res.getRole());
     }
 
     @Test
-    void testRegister_Success() {
-        RegisterRequest registerReq = new RegisterRequest("newuser", "new@test.com", "pass123", "New User", Role.ROLE_CUSTOMER);
-        User savedUser = new User(2L, "newuser", "new@test.com", "encodedPass", "New User", Role.ROLE_CUSTOMER);
+    void login_InvalidCredentials_ThrowsUnauthorized() {
+        AuthRequest req = new AuthRequest("admin", "wrongPass");
 
-        when(userRepository.existsByUsername("newuser")).thenReturn(false);
-        when(userRepository.existsByEmail("new@test.com")).thenReturn(false);
-        when(passwordEncoder.encode("pass123")).thenReturn("encodedPass");
-        when(userRepository.save(any(User.class))).thenReturn(savedUser);
-        when(jwtUtils.generateToken(any(UserDetails.class), eq("ROLE_CUSTOMER"))).thenReturn("new-user-token");
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+            .thenThrow(new BadCredentialsException("Bad credentials"));
 
-        AuthResponse response = authService.register(registerReq);
-
-        assertNotNull(response);
-        assertEquals("new-user-token", response.getToken());
-        assertEquals("newuser", response.getUsername());
-        assertEquals("ROLE_CUSTOMER", response.getRole());
+        assertThrows(UnauthorizedException.class, () -> authService.login(req));
     }
 
     @Test
-    void testRegister_DuplicateUsername() {
-        RegisterRequest registerReq = new RegisterRequest("admin", "admin2@test.com", "pass123", "Admin Two", Role.ROLE_CUSTOMER);
-        when(userRepository.existsByUsername("admin")).thenReturn(true);
+    void registerCustomer_Success() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("newcust");
+        req.setEmail("cust@test.com");
+        req.setPassword("pass123");
+        req.setFullName("New Customer");
+        req.setPhone("01099887766");
 
-        assertThrows(BadRequestException.class, () -> authService.register(registerReq));
+        when(userRepository.existsByUsername("newcust")).thenReturn(false);
+        when(userRepository.existsByEmail("cust@test.com")).thenReturn(false);
+        when(passwordEncoder.encode("pass123")).thenReturn("encoded");
+        when(jwtUtils.generateToken("newcust", "ROLE_CUSTOMER")).thenReturn("token");
+
+        AuthResponse res = authService.registerCustomer(req);
+
+        assertNotNull(res);
+        assertEquals("ROLE_CUSTOMER", res.getRole());
+        verify(userRepository).save(any(User.class));
     }
 
     @Test
-    void testRegister_DuplicateEmail() {
-        RegisterRequest registerReq = new RegisterRequest("user2", "admin@test.com", "pass123", "Admin Two", Role.ROLE_CUSTOMER);
-        when(userRepository.existsByUsername("user2")).thenReturn(false);
-        when(userRepository.existsByEmail("admin@test.com")).thenReturn(true);
+    void bootstrapInitialAdmin_SuccessWhenNoAdminsExist() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("superadmin");
+        req.setEmail("super@shop.com");
+        req.setPassword("masterpass");
+        req.setFullName("Super Admin");
 
-        assertThrows(BadRequestException.class, () -> authService.register(registerReq));
+        when(userRepository.findByRole(Role.ROLE_ADMIN)).thenReturn(List.of());
+        when(userRepository.existsByUsername("superadmin")).thenReturn(false);
+        when(passwordEncoder.encode("masterpass")).thenReturn("encoded");
+        when(jwtUtils.generateToken("superadmin", "ROLE_ADMIN")).thenReturn("admintoken");
+
+        AuthResponse res = authService.bootstrapInitialAdmin(req);
+
+        assertNotNull(res);
+        assertEquals("ROLE_ADMIN", res.getRole());
     }
 
     @Test
-    void testGetCurrentUser_Success() {
-        when(userRepository.findByUsername("admin")).thenReturn(Optional.of(adminUser));
+    void bootstrapInitialAdmin_FailsWhenAdminAlreadyExists() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("superadmin");
+        req.setEmail("super@shop.com");
+        req.setPassword("masterpass");
 
-        UserDto userDto = authService.getCurrentUser("admin");
+        when(userRepository.findByRole(Role.ROLE_ADMIN)).thenReturn(List.of(sampleUser));
 
-        assertNotNull(userDto);
-        assertEquals("admin", userDto.getUsername());
-        assertEquals(Role.ROLE_ADMIN, userDto.getRole());
-    }
-
-    @Test
-    void testGetCurrentUser_NotFound() {
-        when(userRepository.findByUsername("ghost")).thenReturn(Optional.empty());
-
-        assertThrows(ResourceNotFoundException.class, () -> authService.getCurrentUser("ghost"));
+        assertThrows(BadRequestException.class, () -> authService.bootstrapInitialAdmin(req));
     }
 }

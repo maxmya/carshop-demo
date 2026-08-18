@@ -9,12 +9,10 @@ import com.carshop.ecommerce.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -27,25 +25,37 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody AuthRequest authRequest) {
-        AuthResponse authResponse = authService.login(authRequest);
-        return ResponseEntity.ok(ApiResponse.ok("Login successful", authResponse));
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody AuthRequest request) {
+        AuthResponse response = authService.login(request);
+        return ResponseEntity.ok(ApiResponse.ok("Login successful", response));
     }
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest registerRequest) {
-        AuthResponse authResponse = authService.register(registerRequest);
+    public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
+        AuthResponse response = authService.registerCustomer(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok("User registered successfully", authResponse));
+            .body(ApiResponse.created("Account registered successfully", response));
+    }
+
+    @PostMapping("/bootstrap-admin")
+    public ResponseEntity<ApiResponse<AuthResponse>> bootstrapAdmin(@Valid @RequestBody RegisterRequest request) {
+        AuthResponse response = authService.bootstrapInitialAdmin(request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(ApiResponse.created("Initial administrator created", response));
+    }
+
+    @GetMapping("/has-admin")
+    public ResponseEntity<ApiResponse<Map<String, Boolean>>> hasAdmin() {
+        boolean hasAdmin = authService.hasAnyAdmin();
+        return ResponseEntity.ok(ApiResponse.ok("Admin status checked", Map.of("hasAdmin", hasAdmin)));
     }
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<UserDto>> getCurrentUser(Authentication authentication) {
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("Not authenticated"));
+    public ResponseEntity<ApiResponse<UserDto>> getCurrentUser(Principal principal) {
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        UserDto userDto = authService.getCurrentUser(authentication.getName());
-        return ResponseEntity.ok(ApiResponse.ok("Current user profile", userDto));
+        UserDto user = authService.getCurrentUser(principal.getName());
+        return ResponseEntity.ok(ApiResponse.ok("Current user profile", user));
     }
 }

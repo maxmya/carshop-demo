@@ -21,63 +21,84 @@ public class CategoryService {
     }
 
     @Transactional(readOnly = true)
-    public List<CategoryDto> getAllCategories() {
+    public List<CategoryDto> getActiveCategories() {
+        return categoryRepository.findByIsActiveTrue().stream()
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<CategoryDto> getAllCategoriesAdmin() {
         return categoryRepository.findAll().stream()
-                .map(this::mapToDto)
-                .collect(Collectors.toList());
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public CategoryDto getCategoryById(Long id) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + id));
+            .orElseThrow(() -> new ResourceNotFoundException("Category not found with ID: " + id));
         return mapToDto(category);
     }
 
     @Transactional
-    public CategoryDto createCategory(CategoryDto categoryDto) {
-        if (categoryRepository.existsByNameIgnoreCase(categoryDto.getName())) {
-            throw new BadRequestException("Category with name '" + categoryDto.getName() + "' already exists");
+    public CategoryDto createCategory(CategoryDto dto) {
+        if (dto.getName() == null || dto.getName().trim().isEmpty()) {
+            throw new BadRequestException("Category name is required");
+        }
+        if (categoryRepository.existsByName(dto.getName().trim())) {
+            throw new BadRequestException("Category already exists with name: " + dto.getName());
         }
 
-        Category category = new Category(
-                null,
-                categoryDto.getName(),
-                categoryDto.getDescription(),
-                categoryDto.getIcon()
-        );
+        Category category = new Category();
+        category.setName(dto.getName().trim());
+        category.setNameAr(dto.getNameAr() != null ? dto.getNameAr().trim() : dto.getName().trim());
+        category.setDescription(dto.getDescription());
+        category.setIcon(dto.getIcon());
+        category.setIsActive(dto.getIsActive() != null ? dto.getIsActive() : true);
 
-        Category saved = categoryRepository.save(category);
-        return mapToDto(saved);
+        return mapToDto(categoryRepository.save(category));
     }
 
     @Transactional
-    public CategoryDto updateCategory(Long id, CategoryDto categoryDto) {
+    public CategoryDto updateCategory(Long id, CategoryDto dto) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + id));
+            .orElseThrow(() -> new ResourceNotFoundException("Category not found with ID: " + id));
 
-        category.setName(categoryDto.getName());
-        category.setDescription(categoryDto.getDescription());
-        category.setIcon(categoryDto.getIcon());
+        if (dto.getName() != null && !dto.getName().trim().isEmpty()) {
+            category.setName(dto.getName().trim());
+        }
+        if (dto.getNameAr() != null) {
+            category.setNameAr(dto.getNameAr().trim());
+        }
+        if (dto.getDescription() != null) {
+            category.setDescription(dto.getDescription());
+        }
+        if (dto.getIcon() != null) {
+            category.setIcon(dto.getIcon());
+        }
+        if (dto.getIsActive() != null) {
+            category.setIsActive(dto.getIsActive());
+        }
 
-        Category updated = categoryRepository.save(category);
-        return mapToDto(updated);
+        return mapToDto(categoryRepository.save(category));
     }
 
     @Transactional
     public void deleteCategory(Long id) {
-        if (!categoryRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Category not found with id: " + id);
-        }
-        categoryRepository.deleteById(id);
+        Category category = categoryRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Category not found with ID: " + id));
+        categoryRepository.delete(category);
     }
 
     public CategoryDto mapToDto(Category category) {
         return new CategoryDto(
-                category.getId(),
-                category.getName(),
-                category.getDescription(),
-                category.getIcon()
+            category.getId(),
+            category.getName(),
+            category.getNameAr(),
+            category.getDescription(),
+            category.getIcon(),
+            category.getIsActive()
         );
     }
 }

@@ -1,8 +1,7 @@
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../../core/services/auth.service';
-import { LoginRequest, RegisterRequest } from '../../core/models/user.model';
+import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-auth-modal',
@@ -14,24 +13,35 @@ import { LoginRequest, RegisterRequest } from '../../core/models/user.model';
         <button class="modal-close-btn" (click)="close()">✕</button>
 
         <div class="auth-header">
-          <div class="brand-badge">APEX MOTORSPORT</div>
-          <h2>{{ isRegister ? 'Create Account' : 'Account Access' }}</h2>
-          <p class="auth-sub">
-            {{ isRegister ? 'Register as customer to access car store' : 'Sign in to access Customer or Admin permissions' }}
-          </p>
+          <div class="brand-badge">الأهرام لقطع الغيار</div>
+          <h2>{{ getModalTitle() }}</h2>
+          <p class="auth-sub">{{ getModalSubtitle() }}</p>
         </div>
 
-        <!-- Quick Demo Switcher -->
-        <div class="demo-card">
-          <div class="demo-title">⚡ Quick 1-Click Role Switch</div>
-          <div class="demo-buttons">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="quickLogin('ROLE_CUSTOMER')">
-              <span class="role-dot customer"></span> Customer Demo
-            </button>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="quickLogin('ROLE_ADMIN')">
-              <span class="role-dot admin"></span> Admin Demo
-            </button>
-          </div>
+        <!-- Mode selector tabs -->
+        <div class="auth-tabs" *ngIf="hasAdmin !== false">
+          <button
+            type="button"
+            class="auth-tab"
+            [class.active]="authMode === 'login'"
+            (click)="setMode('login')"
+          >
+            تسجيل الدخول
+          </button>
+          <button
+            type="button"
+            class="auth-tab"
+            [class.active]="authMode === 'register'"
+            (click)="setMode('register')"
+          >
+            حساب عميل جديد
+          </button>
+        </div>
+
+        <!-- Bootstrap Admin Notification -->
+        <div class="bootstrap-banner" *ngIf="hasAdmin === false">
+          <strong>إعداد مسؤول النظام لأول مرة:</strong>
+          لا يوجد حساب مسؤول مسجل حالياً. يرجى إنشاء حساب المسؤول الرئيسي للنظام.
         </div>
 
         <!-- Error feedback -->
@@ -44,196 +54,180 @@ import { LoginRequest, RegisterRequest } from '../../core/models/user.model';
           {{ successMessage }}
         </div>
 
-        <!-- Form -->
+        <!-- Forms -->
         <form (ngSubmit)="submit()" class="auth-form">
-          <!-- Register Mode Fields -->
-          <ng-container *ngIf="isRegister">
+          <!-- Register Form -->
+          <ng-container *ngIf="authMode === 'register' || hasAdmin === false">
             <div class="form-group">
-              <label class="form-label">Full Name</label>
-              <input type="text" class="form-input" [(ngModel)]="registerData.fullName" name="fullName" required placeholder="John Doe" />
+              <label class="form-label">الاسم بالكامل *</label>
+              <input type="text" class="form-control" [(ngModel)]="registerData.fullName" name="fullName" required placeholder="مثال: أحمد محمد علي" />
             </div>
 
             <div class="form-group">
-              <label class="form-label">Email Address</label>
-              <input type="email" class="form-input" [(ngModel)]="registerData.email" name="email" required placeholder="user@example.com" />
+              <label class="form-label">رقم الموبايل المصري *</label>
+              <input type="tel" class="form-control" [(ngModel)]="registerData.phone" name="phone" required placeholder="01012345678" dir="ltr" />
             </div>
 
             <div class="form-group">
-              <label class="form-label">Username</label>
-              <input type="text" class="form-input" [(ngModel)]="registerData.username" name="regUsername" required placeholder="Username" />
+              <label class="form-label">البريد الإلكتروني *</label>
+              <input type="email" class="form-control" [(ngModel)]="registerData.email" name="email" required placeholder="name@example.com" dir="ltr" />
             </div>
 
             <div class="form-group">
-              <label class="form-label">Password</label>
-              <input type="password" class="form-input" [(ngModel)]="registerData.password" name="regPassword" required placeholder="••••••••" />
+              <label class="form-label">اسم المستخدم *</label>
+              <input type="text" class="form-control" [(ngModel)]="registerData.username" name="regUsername" required placeholder="Username" dir="ltr" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">كلمة المرور *</label>
+              <input type="password" class="form-control" [(ngModel)]="registerData.password" name="regPassword" required placeholder="••••••••" dir="ltr" />
             </div>
           </ng-container>
 
-          <!-- Login Mode Fields -->
-          <ng-container *ngIf="!isRegister">
+          <!-- Login Form -->
+          <ng-container *ngIf="authMode === 'login' && hasAdmin !== false">
             <div class="form-group">
-              <label class="form-label">Username</label>
-              <input type="text" class="form-input" [(ngModel)]="loginData.username" name="loginUsername" required placeholder="Username (e.g. admin or customer)" />
+              <label class="form-label">اسم المستخدم أو البريد الإلكتروني *</label>
+              <input type="text" class="form-control" [(ngModel)]="loginData.username" name="loginUsername" required placeholder="اسم المستخدم" dir="ltr" />
             </div>
 
             <div class="form-group">
-              <label class="form-label">Password</label>
-              <input type="password" class="form-input" [(ngModel)]="loginData.password" name="loginPassword" required placeholder="••••••••" />
+              <label class="form-label">كلمة المرور *</label>
+              <input type="password" class="form-control" [(ngModel)]="loginData.password" name="loginPassword" required placeholder="••••••••" dir="ltr" />
             </div>
           </ng-container>
 
           <button type="submit" class="btn btn-primary btn-lg submit-btn" [disabled]="loading">
-            {{ loading ? 'Authenticating...' : (isRegister ? 'Create Account' : 'Sign In') }}
+            {{ loading ? 'جاري التحقق...' : getSubmitButtonText() }}
           </button>
         </form>
-
-        <div class="toggle-mode">
-          <button type="button" class="toggle-btn" (click)="toggleMode()">
-            {{ isRegister ? 'Already have an account? Sign In' : "Don't have an account? Register" }}
-          </button>
-        </div>
       </div>
     </div>
   `,
   styles: [`
     .auth-modal {
       max-width: 440px;
-      padding: var(--space-xl);
+      padding: 2rem;
       position: relative;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
     }
 
     .modal-close-btn {
       position: absolute;
       top: 1rem;
-      right: 1rem;
+      left: 1rem;
       background: transparent;
       border: none;
       color: var(--text-muted);
       font-size: 1.1rem;
       cursor: pointer;
       padding: 4px;
-      border-radius: var(--radius-sm);
     }
 
     .modal-close-btn:hover {
-      color: var(--text-main);
+      color: #fff;
     }
 
     .auth-header {
       text-align: center;
-      margin-bottom: var(--space-lg);
+      margin-bottom: 1.5rem;
     }
 
     .brand-badge {
       display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      color: var(--accent-cyan);
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: var(--accent-gold);
       margin-bottom: 0.4rem;
     }
 
     .auth-header h2 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--text-main);
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #fff;
     }
 
     .auth-sub {
-      color: var(--text-muted);
+      color: var(--text-secondary);
       font-size: 0.85rem;
-      margin-top: 0.2rem;
+      margin-top: 0.25rem;
     }
 
-    .demo-card {
-      background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 0.75rem;
-      margin-bottom: var(--space-lg);
-    }
-
-    .demo-title {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 0.5rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .demo-buttons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .auth-tabs {
+      display: flex;
       gap: 0.5rem;
+      background: var(--bg-tertiary);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.25rem;
     }
 
-    .role-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
+    .auth-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 0.5rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition-fast);
     }
 
-    .role-dot.customer {
-      background-color: var(--accent-cyan);
+    .auth-tab.active {
+      background: var(--accent-gold);
+      color: #000;
     }
 
-    .role-dot.admin {
-      background-color: var(--accent-amber);
+    .bootstrap-banner {
+      background: var(--accent-gold-subtle);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      padding: 0.75rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      line-height: 1.5;
     }
 
     .error-banner {
-      background-color: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      color: var(--accent-rose);
-      padding: 0.6rem;
+      background: var(--status-danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: var(--status-danger);
+      padding: 0.6rem 0.8rem;
       border-radius: var(--radius-md);
       font-size: 0.85rem;
-      margin-bottom: var(--space-md);
+      margin-bottom: 1rem;
+      font-weight: 700;
     }
 
     .success-banner {
-      background-color: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: var(--accent-emerald);
-      padding: 0.6rem;
+      background: var(--status-success-bg);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--status-success);
+      padding: 0.6rem 0.8rem;
       border-radius: var(--radius-md);
       font-size: 0.85rem;
-      margin-bottom: var(--space-md);
+      margin-bottom: 1rem;
+      font-weight: 700;
     }
 
     .submit-btn {
       width: 100%;
-      margin-top: 0.5rem;
-    }
-
-    .toggle-mode {
-      text-align: center;
-      margin-top: var(--space-lg);
-      border-top: 1px solid var(--border-subtle);
-      padding-top: var(--space-md);
-    }
-
-    .toggle-btn {
-      background: transparent;
-      border: none;
-      color: var(--accent-cyan);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .toggle-btn:hover {
-      text-decoration: underline;
+      margin-top: 1rem;
     }
   `]
 })
-export class AuthModalComponent {
+export class AuthModalComponent implements OnInit {
   @Output() closeDialog = new EventEmitter<void>();
 
   authService = inject(AuthService);
 
-  isRegister = false;
+  authMode: 'login' | 'register' = 'login';
+  hasAdmin: boolean | null = null;
   loading = false;
   errorMessage = '';
   successMessage = '';
@@ -247,33 +241,46 @@ export class AuthModalComponent {
     username: '',
     email: '',
     password: '',
-    fullName: ''
+    fullName: '',
+    phone: ''
   };
+
+  ngOnInit(): void {
+    this.authService.checkHasAdmin().subscribe({
+      next: res => {
+        if (res.data) {
+          this.hasAdmin = res.data.hasAdmin;
+        }
+      },
+      error: () => {
+        this.hasAdmin = true;
+      }
+    });
+  }
+
+  setMode(mode: 'login' | 'register'): void {
+    this.authMode = mode;
+    this.errorMessage = '';
+    this.successMessage = '';
+  }
 
   close(): void {
     this.closeDialog.emit();
   }
 
-  toggleMode(): void {
-    this.isRegister = !this.isRegister;
-    this.errorMessage = '';
-    this.successMessage = '';
+  getModalTitle(): string {
+    if (this.hasAdmin === false) return 'إعداد مدير النظام الرئيسي';
+    return this.authMode === 'register' ? 'إنشاء حساب عميل جديد' : 'تسجيل الدخول للمتجر';
   }
 
-  quickLogin(role: 'ROLE_ADMIN' | 'ROLE_CUSTOMER'): void {
-    this.loading = true;
-    this.errorMessage = '';
-    this.authService.quickSwitchRole(role).subscribe({
-      next: () => {
-        this.loading = false;
-        this.close();
-      },
-      error: () => {
-        this.authService.setLocalFallback(role);
-        this.loading = false;
-        this.close();
-      }
-    });
+  getModalSubtitle(): string {
+    if (this.hasAdmin === false) return 'أنشئ حساب المدير لتفعيل لوحة التحكم والإدارة';
+    return this.authMode === 'register' ? 'سجل بياناتك لإتمام الشراء وحفظ سياراتك وصياناتك' : 'أدخل بيانات حسابك للمتابعة';
+  }
+
+  getSubmitButtonText(): string {
+    if (this.hasAdmin === false) return 'إنشاء حساب المدير وتفعيل النظام';
+    return this.authMode === 'register' ? 'إنشاء الحساب الآن' : 'دخول';
   }
 
   submit(): void {
@@ -281,16 +288,32 @@ export class AuthModalComponent {
     this.errorMessage = '';
     this.successMessage = '';
 
-    if (this.isRegister) {
-      this.authService.register(this.registerData).subscribe({
+    if (this.hasAdmin === false) {
+      this.authService.bootstrapAdmin(this.registerData).subscribe({
         next: () => {
           this.loading = false;
-          this.successMessage = 'Account created successfully!';
+          this.successMessage = 'تم إنشاء حساب المدير بنجاح!';
+          this.hasAdmin = true;
           setTimeout(() => this.close(), 1000);
         },
         error: err => {
           this.loading = false;
-          this.errorMessage = err.error?.message || 'Registration failed';
+          this.errorMessage = err.error?.message || 'تعذر إنشاء حساب المدير';
+        }
+      });
+      return;
+    }
+
+    if (this.authMode === 'register') {
+      this.authService.register(this.registerData).subscribe({
+        next: () => {
+          this.loading = false;
+          this.successMessage = 'تم تسجيل حسابك بنجاح!';
+          setTimeout(() => this.close(), 1000);
+        },
+        error: err => {
+          this.loading = false;
+          this.errorMessage = err.error?.message || 'تعذر التسجيل، يرجى مراجعة البيانات المدخلة';
         }
       });
     } else {
@@ -301,7 +324,7 @@ export class AuthModalComponent {
         },
         error: err => {
           this.loading = false;
-          this.errorMessage = err.error?.message || 'Invalid credentials';
+          this.errorMessage = err.error?.message || 'اسم المستخدم أو كلمة المرور غير صحيحة';
         }
       });
     }

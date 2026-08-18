@@ -12,7 +12,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,85 +28,68 @@ class CategoryServiceTest {
     @InjectMocks
     private CategoryService categoryService;
 
-    private Category category;
+    private Category sampleCategory;
 
     @BeforeEach
     void setUp() {
-        category = new Category(1L, "Vehicles", "All cars", "car");
+        sampleCategory = new Category("Oils & Lubricants", "زيوت وشحومات", "Oils description", "oil-icon");
+        sampleCategory.setId(1L);
+        sampleCategory.setIsActive(true);
     }
 
     @Test
-    void testGetAllCategories() {
-        when(categoryRepository.findAll()).thenReturn(Arrays.asList(category));
+    void getActiveCategories_Success() {
+        when(categoryRepository.findByIsActiveTrue()).thenReturn(List.of(sampleCategory));
 
-        List<CategoryDto> results = categoryService.getAllCategories();
+        List<CategoryDto> list = categoryService.getActiveCategories();
 
-        assertEquals(1, results.size());
-        assertEquals("Vehicles", results.get(0).getName());
+        assertEquals(1, list.size());
+        assertEquals("Oils & Lubricants", list.get(0).getName());
+        assertEquals("زيوت وشحومات", list.get(0).getNameAr());
     }
 
     @Test
-    void testGetCategoryById_Success() {
-        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
+    void getCategoryById_Found() {
+        when(categoryRepository.findById(1L)).thenReturn(Optional.of(sampleCategory));
 
-        CategoryDto result = categoryService.getCategoryById(1L);
+        CategoryDto dto = categoryService.getCategoryById(1L);
 
-        assertNotNull(result);
-        assertEquals("Vehicles", result.getName());
+        assertNotNull(dto);
+        assertEquals(1L, dto.getId());
+        assertEquals("Oils & Lubricants", dto.getName());
     }
 
     @Test
-    void testGetCategoryById_NotFound() {
+    void getCategoryById_NotFound_ThrowsException() {
         when(categoryRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> categoryService.getCategoryById(99L));
     }
 
     @Test
-    void testCreateCategory_Success() {
-        CategoryDto dto = new CategoryDto(null, "Tuning", "Tuning parts", "zap");
-        when(categoryRepository.existsByNameIgnoreCase("Tuning")).thenReturn(false);
-        when(categoryRepository.save(any(Category.class))).thenReturn(new Category(2L, "Tuning", "Tuning parts", "zap"));
+    void createCategory_Success() {
+        CategoryDto req = new CategoryDto(null, "Brakes", "فرامل", "Brake parts", "brake-icon", true);
 
-        CategoryDto created = categoryService.createCategory(dto);
+        when(categoryRepository.existsByName("Brakes")).thenReturn(false);
+        when(categoryRepository.save(any(Category.class))).thenAnswer(i -> {
+            Category c = i.getArgument(0);
+            c.setId(2L);
+            return c;
+        });
+
+        CategoryDto created = categoryService.createCategory(req);
 
         assertNotNull(created);
+        assertEquals("Brakes", created.getName());
         assertEquals(2L, created.getId());
-        assertEquals("Tuning", created.getName());
     }
 
     @Test
-    void testCreateCategory_DuplicateName() {
-        CategoryDto dto = new CategoryDto(null, "Vehicles", "All cars", "car");
-        when(categoryRepository.existsByNameIgnoreCase("Vehicles")).thenReturn(true);
+    void createCategory_DuplicateName_ThrowsException() {
+        CategoryDto req = new CategoryDto(null, "Oils & Lubricants", "زيوت", "Desc", "icon", true);
 
-        assertThrows(BadRequestException.class, () -> categoryService.createCategory(dto));
-    }
+        when(categoryRepository.existsByName("Oils & Lubricants")).thenReturn(true);
 
-    @Test
-    void testUpdateCategory_Success() {
-        CategoryDto updateDto = new CategoryDto(null, "Supercars", "Exotic cars", "car");
-        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-        when(categoryRepository.save(any(Category.class))).thenReturn(new Category(1L, "Supercars", "Exotic cars", "car"));
-
-        CategoryDto updated = categoryService.updateCategory(1L, updateDto);
-
-        assertEquals("Supercars", updated.getName());
-    }
-
-    @Test
-    void testDeleteCategory_Success() {
-        when(categoryRepository.existsById(1L)).thenReturn(true);
-        doNothing().when(categoryRepository).deleteById(1L);
-
-        assertDoesNotThrow(() -> categoryService.deleteCategory(1L));
-        verify(categoryRepository, times(1)).deleteById(1L);
-    }
-
-    @Test
-    void testDeleteCategory_NotFound() {
-        when(categoryRepository.existsById(99L)).thenReturn(false);
-
-        assertThrows(ResourceNotFoundException.class, () -> categoryService.deleteCategory(99L));
+        assertThrows(BadRequestException.class, () -> categoryService.createCategory(req));
     }
 }

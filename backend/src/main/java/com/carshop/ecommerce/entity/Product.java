@@ -1,16 +1,8 @@
 package com.carshop.ecommerce.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.util.Objects;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "products")
@@ -20,165 +12,121 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 150)
+    @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, length = 100)
-    private String brand;
+    @Column(name = "name_ar")
+    private String nameAr;
 
-    @Column(name = "model_year")
-    private Integer modelYear;
+    @Column(length = 2000)
+    private String description;
+
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal price;
+
+    @Column(name = "image_url", length = 1000)
+    private String imageUrl;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal price;
+    private String brand;
+
+    @Column(name = "part_number")
+    private String partNumber;
+
+    @Column(name = "oem_number")
+    private String oemNumber;
 
     @Column(name = "stock_quantity", nullable = false)
-    private Integer stockQuantity;
+    private Integer stockQuantity = 0;
 
-    @Column(nullable = false, unique = true, length = 50)
-    private String sku;
+    @Column(name = "is_active", nullable = false)
+    private Boolean isActive = true;
 
-    @Column(columnDefinition = "TEXT")
-    private String description;
+    @Column(name = "is_oil", nullable = false)
+    private Boolean isOil = false;
 
-    @Column(name = "image_url", length = 500)
-    private String imageUrl;
+    @Column(name = "oil_viscosity")
+    private String oilViscosity;
 
-    @Column(nullable = false)
+    @Column(name = "oil_package_size")
+    private String oilPackageSize;
+
+    @Column(name = "featured")
     private Boolean featured = false;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "specifications", length = 2000)
     private String specifications;
 
-    public Product() {
-    }
+    @Column(name = "created_at")
+    private LocalDateTime createdAt = LocalDateTime.now();
 
-    public Product(Long id, String name, String brand, Integer modelYear, Category category,
-                   BigDecimal price, Integer stockQuantity, String sku, String description,
-                   String imageUrl, Boolean featured, String specifications) {
-        this.id = id;
-        this.name = name;
-        this.brand = brand;
-        this.modelYear = modelYear;
-        this.category = category;
-        this.price = price;
-        this.stockQuantity = stockQuantity;
-        this.sku = sku;
-        this.description = description;
-        this.imageUrl = imageUrl;
-        this.featured = featured != null ? featured : false;
-        this.specifications = specifications;
-    }
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt = LocalDateTime.now();
 
-    public Long getId() {
-        return id;
-    }
+    public Product() {}
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public String getName() {
-        return name;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
+    public String getNameAr() { return nameAr; }
+    public void setNameAr(String nameAr) { this.nameAr = nameAr; }
 
-    public String getBrand() {
-        return brand;
-    }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
-    public void setBrand(String brand) {
-        this.brand = brand;
-    }
+    public BigDecimal getPrice() { return price; }
+    public void setPrice(BigDecimal price) { this.price = price; }
 
-    public Integer getModelYear() {
-        return modelYear;
-    }
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 
-    public void setModelYear(Integer modelYear) {
-        this.modelYear = modelYear;
-    }
+    public Category getCategory() { return category; }
+    public void setCategory(Category category) { this.category = category; }
 
-    public Category getCategory() {
-        return category;
-    }
+    public String getBrand() { return brand; }
+    public void setBrand(String brand) { this.brand = brand; }
 
-    public void setCategory(Category category) {
-        this.category = category;
-    }
+    public String getPartNumber() { return partNumber; }
+    public void setPartNumber(String partNumber) { this.partNumber = partNumber; }
 
-    public BigDecimal getPrice() {
-        return price;
-    }
+    public String getOemNumber() { return oemNumber; }
+    public void setOemNumber(String oemNumber) { this.oemNumber = oemNumber; }
 
-    public void setPrice(BigDecimal price) {
-        this.price = price;
-    }
+    public Integer getStockQuantity() { return stockQuantity; }
+    public void setStockQuantity(Integer stockQuantity) { this.stockQuantity = stockQuantity; }
 
-    public Integer getStockQuantity() {
-        return stockQuantity;
-    }
+    public Boolean getIsActive() { return isActive; }
+    public void setIsActive(Boolean isActive) { this.isActive = isActive; }
 
-    public void setStockQuantity(Integer stockQuantity) {
-        this.stockQuantity = stockQuantity;
-    }
+    public Boolean getIsOil() { return isOil; }
+    public void setIsOil(Boolean isOil) { this.isOil = isOil; }
 
-    public String getSku() {
-        return sku;
-    }
+    public String getOilViscosity() { return oilViscosity; }
+    public void setOilViscosity(String oilViscosity) { this.oilViscosity = oilViscosity; }
 
-    public void setSku(String sku) {
-        this.sku = sku;
-    }
+    public String getOilPackageSize() { return oilPackageSize; }
+    public void setOilPackageSize(String oilPackageSize) { this.oilPackageSize = oilPackageSize; }
 
-    public String getDescription() {
-        return description;
-    }
+    public Boolean getFeatured() { return featured; }
+    public void setFeatured(Boolean featured) { this.featured = featured; }
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
+    public String getSpecifications() { return specifications; }
+    public void setSpecifications(String specifications) { this.specifications = specifications; }
 
-    public String getImageUrl() {
-        return imageUrl;
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
-    }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 
-    public Boolean getFeatured() {
-        return featured;
-    }
-
-    public void setFeatured(Boolean featured) {
-        this.featured = featured;
-    }
-
-    public String getSpecifications() {
-        return specifications;
-    }
-
-    public void setSpecifications(String specifications) {
-        this.specifications = specifications;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Product product)) return false;
-        return Objects.equals(id, product.id) && Objects.equals(sku, product.sku);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, sku);
+    @PreUpdate
+    public void onPreUpdate() {
+        this.updatedAt = LocalDateTime.now();
     }
 }

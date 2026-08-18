@@ -8,22 +8,13 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping("/api")
 public class ProductController {
 
     private final ProductService productService;
@@ -32,66 +23,77 @@ public class ProductController {
         this.productService = productService;
     }
 
-    @GetMapping
-    public ResponseEntity<ApiResponse<List<ProductDto>>> getAllProducts() {
-        List<ProductDto> products = productService.getAllProducts();
-        return ResponseEntity.ok(ApiResponse.ok(products));
+    // --- Public Customer Endpoints ---
+    @GetMapping("/products")
+    public ResponseEntity<ApiResponse<List<ProductDto>>> getActiveProducts() {
+        return ResponseEntity.ok(ApiResponse.ok("Products fetched successfully", productService.getActiveProducts()));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/products/{id}")
     public ResponseEntity<ApiResponse<ProductDto>> getProductById(@PathVariable Long id) {
-        ProductDto product = productService.getProductById(id);
-        return ResponseEntity.ok(ApiResponse.ok(product));
+        return ResponseEntity.ok(ApiResponse.ok("Product fetched successfully", productService.getProductById(id)));
     }
 
-    @GetMapping("/featured")
-    public ResponseEntity<ApiResponse<List<ProductDto>>> getFeaturedProducts() {
-        List<ProductDto> products = productService.getFeaturedProducts();
-        return ResponseEntity.ok(ApiResponse.ok(products));
+    @GetMapping("/products/search")
+    public ResponseEntity<ApiResponse<List<ProductDto>>> searchProducts(@RequestParam(value = "q", defaultValue = "") String query) {
+        return ResponseEntity.ok(ApiResponse.ok("Search results", productService.searchActiveProducts(query)));
     }
 
-    @GetMapping("/category/{categoryId}")
+    @GetMapping("/products/category/{categoryId}")
     public ResponseEntity<ApiResponse<List<ProductDto>>> getProductsByCategory(@PathVariable Long categoryId) {
-        List<ProductDto> products = productService.getProductsByCategory(categoryId);
-        return ResponseEntity.ok(ApiResponse.ok(products));
+        return ResponseEntity.ok(ApiResponse.ok("Category products fetched", productService.getActiveProductsByCategory(categoryId)));
     }
 
-    @GetMapping("/search")
-    public ResponseEntity<ApiResponse<List<ProductDto>>> searchProducts(@RequestParam(required = false) String q) {
-        List<ProductDto> products = productService.searchProducts(q);
-        return ResponseEntity.ok(ApiResponse.ok(products));
+    @GetMapping("/products/featured")
+    public ResponseEntity<ApiResponse<List<ProductDto>>> getFeaturedProducts() {
+        return ResponseEntity.ok(ApiResponse.ok("Featured products fetched", productService.getFeaturedProducts()));
     }
 
-    @PostMapping
-    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    @GetMapping("/products/oils")
+    public ResponseEntity<ApiResponse<List<ProductDto>>> getActiveOilProducts() {
+        return ResponseEntity.ok(ApiResponse.ok("Oil products fetched", productService.getActiveOilProducts()));
+    }
+
+    // --- Admin Protected Endpoints ---
+    @GetMapping("/admin/products")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<List<ProductDto>>> getAllProductsAdmin() {
+        return ResponseEntity.ok(ApiResponse.ok("Admin product catalog", productService.getAllProductsAdmin()));
+    }
+
+    @PostMapping("/products")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<ProductDto>> createProduct(@Valid @RequestBody ProductRequest request) {
         ProductDto created = productService.createProduct(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok("Product created successfully", created));
+            .body(ApiResponse.created("Product created successfully", created));
     }
 
-    @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<ApiResponse<ProductDto>> updateProduct(@PathVariable Long id,
-                                                                 @Valid @RequestBody ProductRequest request) {
+    @PutMapping("/products/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ProductDto>> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductRequest request) {
         ProductDto updated = productService.updateProduct(id, request);
         return ResponseEntity.ok(ApiResponse.ok("Product updated successfully", updated));
     }
 
-    @PatchMapping("/{id}/stock")
-    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<ApiResponse<ProductDto>> updateStock(@PathVariable Long id,
-                                                               @RequestBody Map<String, Integer> stockUpdate) {
-        Integer quantity = stockUpdate.get("quantity");
-        if (quantity == null) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Quantity is required"));
-        }
-        ProductDto updated = productService.updateStock(id, quantity);
+    @PatchMapping("/products/{id}/stock")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ProductDto>> updateStock(@PathVariable Long id, @RequestBody Map<String, Integer> payload) {
+        Integer quantity = payload.get("quantity");
+        ProductDto updated = productService.updateStock(id, quantity != null ? quantity : 0);
         return ResponseEntity.ok(ApiResponse.ok("Stock updated successfully", updated));
     }
 
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    @PatchMapping("/products/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ProductDto>> toggleActive(@PathVariable Long id, @RequestBody Map<String, Boolean> payload) {
+        Boolean isActive = payload.get("isActive");
+        ProductDto updated = productService.toggleActive(id, isActive != null ? isActive : true);
+        return ResponseEntity.ok(ApiResponse.ok("Product status updated successfully", updated));
+    }
+
+    @DeleteMapping("/products/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Void>> deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
         return ResponseEntity.ok(ApiResponse.ok("Product deleted successfully", null));

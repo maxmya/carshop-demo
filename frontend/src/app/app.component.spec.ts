@@ -20,16 +20,18 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should default to customer view', () => {
+  it('should default to catalog tab', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.activeView).toEqual('customer');
+    expect(app.activeTab).toEqual('catalog');
   });
 
-  it('should toggle view state', () => {
+  it('should toggle active tab', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     app.onViewChange('admin');
-    expect(app.activeView).toEqual('admin');
+    expect(app.activeTab).toEqual('admin');
+    app.onViewChange('vehicles');
+    expect(app.activeTab).toEqual('vehicles');
   });
 });

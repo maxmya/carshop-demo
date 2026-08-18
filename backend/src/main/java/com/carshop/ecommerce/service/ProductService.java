@@ -26,100 +26,79 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductDto> getAllProducts() {
+    public List<ProductDto> getActiveProducts() {
+        return productRepository.findByIsActiveTrue().stream()
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductDto> getAllProductsAdmin() {
         return productRepository.findAll().stream()
-                .map(this::mapToDto)
-                .collect(Collectors.toList());
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public ProductDto getProductById(Long id) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
         return mapToDto(product);
     }
 
     @Transactional(readOnly = true)
+    public List<ProductDto> getActiveProductsByCategory(Long categoryId) {
+        return productRepository.findByCategoryIdAndIsActiveTrue(categoryId).stream()
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
     public List<ProductDto> getFeaturedProducts() {
-        return productRepository.findByFeaturedTrue().stream()
-                .map(this::mapToDto)
-                .collect(Collectors.toList());
+        return productRepository.findByFeaturedTrueAndIsActiveTrue().stream()
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
-    public List<ProductDto> getProductsByCategory(Long categoryId) {
-        if (!categoryRepository.existsById(categoryId)) {
-            throw new ResourceNotFoundException("Category not found with id: " + categoryId);
-        }
-        return productRepository.findByCategoryId(categoryId).stream()
-                .map(this::mapToDto)
-                .collect(Collectors.toList());
+    public List<ProductDto> getActiveOilProducts() {
+        return productRepository.findByIsOilTrueAndIsActiveTrue().stream()
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
-    public List<ProductDto> searchProducts(String query) {
+    public List<ProductDto> searchActiveProducts(String query) {
         if (query == null || query.trim().isEmpty()) {
-            return getAllProducts();
+            return getActiveProducts();
         }
-        return productRepository.searchProducts(query.trim()).stream()
-                .map(this::mapToDto)
-                .collect(Collectors.toList());
+        return productRepository.searchActiveProducts(query.trim()).stream()
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
     }
 
     @Transactional
     public ProductDto createProduct(ProductRequest request) {
-        if (productRepository.existsBySku(request.getSku())) {
-            throw new BadRequestException("Product with SKU '" + request.getSku() + "' already exists");
-        }
-
         Category category = categoryRepository.findById(request.getCategoryId())
-                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + request.getCategoryId()));
+            .orElseThrow(() -> new ResourceNotFoundException("Category not found with ID: " + request.getCategoryId()));
 
-        Product product = new Product(
-                null,
-                request.getName(),
-                request.getBrand(),
-                request.getModelYear(),
-                category,
-                request.getPrice(),
-                request.getStockQuantity(),
-                request.getSku(),
-                request.getDescription(),
-                request.getImageUrl(),
-                request.getFeatured(),
-                request.getSpecifications()
-        );
+        Product product = new Product();
+        populateProductFromRequest(product, request, category);
 
-        Product saved = productRepository.save(product);
-        return mapToDto(saved);
+        return mapToDto(productRepository.save(product));
     }
 
     @Transactional
     public ProductDto updateProduct(Long id, ProductRequest request) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
-
-        if (!product.getSku().equalsIgnoreCase(request.getSku()) && productRepository.existsBySku(request.getSku())) {
-            throw new BadRequestException("Product with SKU '" + request.getSku() + "' already exists");
-        }
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
 
         Category category = categoryRepository.findById(request.getCategoryId())
-                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + request.getCategoryId()));
+            .orElseThrow(() -> new ResourceNotFoundException("Category not found with ID: " + request.getCategoryId()));
 
-        product.setName(request.getName());
-        product.setBrand(request.getBrand());
-        product.setModelYear(request.getModelYear());
-        product.setCategory(category);
-        product.setPrice(request.getPrice());
-        product.setStockQuantity(request.getStockQuantity());
-        product.setSku(request.getSku());
-        product.setDescription(request.getDescription());
-        product.setImageUrl(request.getImageUrl());
-        product.setFeatured(request.getFeatured());
-        product.setSpecifications(request.getSpecifications());
+        populateProductFromRequest(product, request, category);
 
-        Product updated = productRepository.save(product);
-        return mapToDto(updated);
+        return mapToDto(productRepository.save(product));
     }
 
     @Transactional
@@ -127,38 +106,69 @@ public class ProductService {
         if (quantity < 0) {
             throw new BadRequestException("Stock quantity cannot be negative");
         }
-
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
 
         product.setStockQuantity(quantity);
-        Product updated = productRepository.save(product);
-        return mapToDto(updated);
+        return mapToDto(productRepository.save(product));
+    }
+
+    @Transactional
+    public ProductDto toggleActive(Long id, Boolean isActive) {
+        Product product = productRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
+
+        product.setIsActive(isActive);
+        return mapToDto(productRepository.save(product));
     }
 
     @Transactional
     public void deleteProduct(Long id) {
-        if (!productRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Product not found with id: " + id);
-        }
-        productRepository.deleteById(id);
+        Product product = productRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
+        productRepository.delete(product);
+    }
+
+    private void populateProductFromRequest(Product product, ProductRequest request, Category category) {
+        product.setName(request.getName().trim());
+        product.setNameAr(request.getNameAr() != null ? request.getNameAr().trim() : request.getName().trim());
+        product.setDescription(request.getDescription());
+        product.setPrice(request.getPrice());
+        product.setImageUrl(request.getImageUrl());
+        product.setCategory(category);
+        product.setBrand(request.getBrand());
+        product.setPartNumber(request.getPartNumber());
+        product.setOemNumber(request.getOemNumber());
+        product.setStockQuantity(request.getStockQuantity() != null ? request.getStockQuantity() : 0);
+        product.setIsActive(request.getIsActive() != null ? request.getIsActive() : true);
+        product.setIsOil(request.getIsOil() != null ? request.getIsOil() : false);
+        product.setOilViscosity(request.getOilViscosity());
+        product.setOilPackageSize(request.getOilPackageSize());
+        product.setFeatured(request.getFeatured() != null ? request.getFeatured() : false);
+        product.setSpecifications(request.getSpecifications());
     }
 
     public ProductDto mapToDto(Product product) {
-        return new ProductDto(
-                product.getId(),
-                product.getName(),
-                product.getBrand(),
-                product.getModelYear(),
-                product.getCategory() != null ? product.getCategory().getId() : null,
-                product.getCategory() != null ? product.getCategory().getName() : null,
-                product.getPrice(),
-                product.getStockQuantity(),
-                product.getSku(),
-                product.getDescription(),
-                product.getImageUrl(),
-                product.getFeatured(),
-                product.getSpecifications()
-        );
+        ProductDto dto = new ProductDto();
+        dto.setId(product.getId());
+        dto.setName(product.getName());
+        dto.setNameAr(product.getNameAr());
+        dto.setDescription(product.getDescription());
+        dto.setPrice(product.getPrice());
+        dto.setImageUrl(product.getImageUrl());
+        dto.setCategoryId(product.getCategory().getId());
+        dto.setCategoryName(product.getCategory().getName());
+        dto.setCategoryNameAr(product.getCategory().getNameAr());
+        dto.setBrand(product.getBrand());
+        dto.setPartNumber(product.getPartNumber());
+        dto.setOemNumber(product.getOemNumber());
+        dto.setStockQuantity(product.getStockQuantity());
+        dto.setIsActive(product.getIsActive());
+        dto.setIsOil(product.getIsOil());
+        dto.setOilViscosity(product.getOilViscosity());
+        dto.setOilPackageSize(product.getOilPackageSize());
+        dto.setFeatured(product.getFeatured());
+        dto.setSpecifications(product.getSpecifications());
+        return dto;
     }
 }

@@ -10,84 +10,100 @@ import { CartService } from '../../core/services/cart.service';
   template: `
     <header class="navbar">
       <div class="container navbar-inner">
-        <!-- Brand -->
+        <!-- Brand Logo -->
         <div class="nav-brand" (click)="onNavigate('customer')">
-          <div class="brand-badge">APEX</div>
-          <span class="brand-title">CARSHOP<span class="brand-sub">PRO</span></span>
+          <div class="brand-badge">الأهرام</div>
+          <div class="brand-text">
+            <span class="brand-title">قطع غيار وزيوت</span>
+            <span class="brand-sub">ورشة وخدمات معتمدة</span>
+          </div>
         </div>
 
-        <!-- Role Mode Switcher -->
-        <div class="role-switcher">
+        <!-- Navigation Links -->
+        <nav class="nav-links">
           <button
             type="button"
-            class="role-btn"
-            [class.active]="currentRole() === 'ROLE_CUSTOMER'"
-            (click)="switchRole('ROLE_CUSTOMER')"
+            class="nav-link-btn"
+            [class.active]="activeTab === 'catalog'"
+            (click)="setTab('catalog')"
           >
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="9" cy="21" r="1"></circle>
-              <circle cx="20" cy="21" r="1"></circle>
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-            </svg>
-            Customer Store
+            الكتالوج والمنتجات
+          </button>
+
+          <button
+            *ngIf="authService.isLoggedIn()"
+            type="button"
+            class="nav-link-btn"
+            [class.active]="activeTab === 'vehicles'"
+            (click)="setTab('vehicles')"
+          >
+            سياراتي
+          </button>
+
+          <button
+            *ngIf="authService.isLoggedIn()"
+            type="button"
+            class="nav-link-btn"
+            [class.active]="activeTab === 'maintenance'"
+            (click)="setTab('maintenance')"
+          >
+            جدول الصيانة والتنبيهات
+          </button>
+
+          <button
+            *ngIf="authService.isLoggedIn()"
+            type="button"
+            class="nav-link-btn"
+            [class.active]="activeTab === 'orders'"
+            (click)="setTab('orders')"
+          >
+            طلباتي
           </button>
 
           <button
             type="button"
-            class="role-btn"
-            [class.active]="currentRole() === 'ROLE_ADMIN'"
-            (click)="switchRole('ROLE_ADMIN')"
+            class="nav-link-btn admin-link"
+            [class.active]="activeTab === 'admin'"
+            (click)="setTab('admin')"
           >
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 20h9"></path>
-              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-            </svg>
-            Admin Management
+            <span class="admin-icon">⚙️</span>
+            لوحة الإدارة
           </button>
-        </div>
+        </nav>
 
         <!-- Nav Right Controls -->
         <div class="nav-actions">
-          <!-- Cart Button (Customer Mode) -->
+          <!-- Cart Button -->
           <button
-            *ngIf="currentRole() === 'ROLE_CUSTOMER'"
             type="button"
             class="cart-trigger-btn"
             (click)="openCart()"
-            title="Open Shopping Cart"
+            title="سلة المشتريات"
           >
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="9" cy="21" r="1"></circle>
-              <circle cx="20" cy="21" r="1"></circle>
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-            </svg>
-            <span class="cart-label">Cart</span>
+            <span class="cart-icon">🛒</span>
+            <span class="cart-label">السلة</span>
             <span class="cart-count-badge" *ngIf="cartCount() > 0">{{ cartCount() }}</span>
           </button>
 
           <!-- User Badge & Auth trigger -->
           <div class="user-pill" *ngIf="authService.currentUser() as user; else guestTpl">
             <div class="user-avatar" [class.admin-avatar]="user.role === 'ROLE_ADMIN'">
-              {{ user.role === 'ROLE_ADMIN' ? 'AD' : 'CU' }}
+              {{ user.role === 'ROLE_ADMIN' ? 'مدير' : 'عميل' }}
             </div>
             <div class="user-info">
-              <span class="user-name">{{ user.fullName }}</span>
+              <span class="user-name">{{ user.fullName || user.username }}</span>
               <span class="user-role-tag" [class.admin-tag]="user.role === 'ROLE_ADMIN'">
-                {{ user.role === 'ROLE_ADMIN' ? 'Admin' : 'Customer' }}
+                {{ user.role === 'ROLE_ADMIN' ? 'مسؤول النظام' : 'حساب عميل' }}
               </span>
             </div>
-            <button class="logout-btn" (click)="openAuthModal()" title="Switch User / Login">
-              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                <polyline points="10 17 15 12 10 7"></polyline>
-                <line x1="15" y1="12" x2="3" y2="12"></line>
-              </svg>
+            <button class="logout-btn" (click)="logout()" title="تسجيل الخروج">
+              🚪
             </button>
           </div>
 
           <ng-template #guestTpl>
-            <button class="btn btn-secondary btn-sm" (click)="openAuthModal()">
-              Sign In
+            <button class="btn btn-primary btn-sm" (click)="openAuthModal()">
+              تسجيل الدخول
             </button>
           </ng-template>
         </div>
@@ -96,7 +112,7 @@ import { CartService } from '../../core/services/cart.service';
   `,
   styles: [`
     .navbar {
-      background-color: var(--bg-surface-glass);
+      background-color: rgba(18, 24, 32, 0.95);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-subtle);
       position: sticky;
@@ -109,107 +125,116 @@ import { CartService } from '../../core/services/cart.service';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-md);
+      gap: 1.5rem;
     }
 
     .nav-brand {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.75rem;
       cursor: pointer;
       user-select: none;
     }
 
     .brand-badge {
-      background: linear-gradient(135deg, #2563eb, #06b6d4);
-      color: #ffffff;
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 0.25rem 0.5rem;
+      background: linear-gradient(135deg, var(--accent-gold), #d97706);
+      color: #000;
+      font-size: 0.85rem;
+      font-weight: 900;
+      padding: 0.35rem 0.65rem;
       border-radius: var(--radius-sm);
-      letter-spacing: 0.1em;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
     }
 
     .brand-title {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
+      color: #fff;
     }
 
     .brand-sub {
-      color: var(--accent-cyan);
-      margin-left: 2px;
+      font-size: 0.75rem;
+      color: var(--accent-gold);
     }
 
-    .role-switcher {
+    .nav-links {
       display: flex;
-      background-color: var(--bg-surface-elevated);
-      padding: 3px;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border-subtle);
-      gap: 4px;
-    }
-
-    .role-btn {
-      display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.4rem 0.9rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border: none;
+    }
+
+    .nav-link-btn {
       background: transparent;
-      color: var(--text-muted);
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 0.45rem 0.85rem;
       border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.9rem;
       cursor: pointer;
       transition: all var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
     }
 
-    .role-btn:hover {
-      color: var(--text-main);
+    .nav-link-btn:hover {
+      color: #fff;
+      background: var(--bg-tertiary);
     }
 
-    .role-btn.active {
-      background-color: var(--accent-primary);
-      color: #ffffff;
-      box-shadow: var(--shadow-sm);
+    .nav-link-btn.active {
+      color: var(--accent-gold);
+      background: var(--bg-surface);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .nav-link-btn.admin-link {
+      color: var(--accent-blue);
+    }
+
+    .nav-link-btn.admin-link.active {
+      color: var(--accent-blue);
+      border-color: rgba(56, 189, 248, 0.3);
     }
 
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: var(--space-md);
+      gap: 1rem;
     }
 
     .cart-trigger-btn {
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      background-color: var(--bg-surface-elevated);
+      background-color: var(--bg-tertiary);
       border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      padding: 0.45rem 0.9rem;
+      color: #fff;
+      padding: 0.45rem 1rem;
       border-radius: var(--radius-md);
       cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 0.9rem;
       transition: all var(--transition-fast);
-      position: relative;
     }
 
     .cart-trigger-btn:hover {
-      border-color: var(--accent-cyan);
-      background-color: #232d47;
+      border-color: var(--accent-gold);
+      background-color: var(--bg-surface);
     }
 
     .cart-count-badge {
-      background-color: var(--accent-cyan);
-      color: #0c0f17;
+      background-color: var(--accent-gold);
+      color: #000;
       font-size: 0.75rem;
-      font-weight: 800;
+      font-weight: 900;
       border-radius: var(--radius-full);
-      padding: 0.1rem 0.45rem;
+      padding: 0.1rem 0.5rem;
       min-width: 20px;
       text-align: center;
     }
@@ -218,86 +243,61 @@ import { CartService } from '../../core/services/cart.service';
       display: flex;
       align-items: center;
       gap: 0.6rem;
-      background-color: var(--bg-surface-elevated);
+      background-color: var(--bg-tertiary);
       border: 1px solid var(--border-subtle);
-      padding: 0.3rem 0.6rem 0.3rem 0.35rem;
+      padding: 0.25rem 0.6rem 0.25rem 0.35rem;
       border-radius: var(--radius-full);
     }
 
     .user-avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-full);
       background-color: #2563eb;
-      color: #ffffff;
+      color: #fff;
       font-size: 0.75rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      font-weight: 800;
     }
 
     .user-avatar.admin-avatar {
-      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      background: linear-gradient(135deg, var(--accent-gold), #ea580c);
+      color: #000;
     }
 
     .user-info {
       display: flex;
       flex-direction: column;
-      line-height: 1.1;
     }
 
     .user-name {
       font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-main);
+      font-weight: 700;
+      color: #fff;
     }
 
     .user-role-tag {
       font-size: 0.65rem;
-      font-weight: 700;
-      color: var(--accent-cyan);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      color: var(--accent-blue);
     }
 
     .user-role-tag.admin-tag {
-      color: #fbbf24;
+      color: var(--accent-gold);
     }
 
     .logout-btn {
       background: transparent;
       border: none;
-      color: var(--text-dim);
+      font-size: 1.1rem;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      padding: 2px;
+      padding: 0.2rem;
       border-radius: var(--radius-sm);
-      transition: color var(--transition-fast);
     }
 
-    .logout-btn:hover {
-      color: var(--accent-rose);
-    }
-
-    .icon {
-      width: 16px;
-      height: 16px;
-    }
-
-    .icon-sm {
-      width: 14px;
-      height: 14px;
-    }
-
-    @media (max-width: 768px) {
-      .brand-title, .cart-label, .user-info {
+    @media (max-width: 900px) {
+      .nav-links {
         display: none;
       }
-      .role-btn {
-        padding: 0.4rem 0.6rem;
-        font-size: 0.75rem;
+      .brand-sub {
+        display: none;
       }
     }
   `]
@@ -306,26 +306,20 @@ export class NavbarComponent {
   authService = inject(AuthService);
   cartService = inject(CartService);
 
-  @Output() viewChange = new EventEmitter<'customer' | 'admin'>();
+  activeTab: 'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin' = 'catalog';
+
+  @Output() viewChange = new EventEmitter<'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin'>();
   @Output() openAuth = new EventEmitter<void>();
 
-  currentRole = () => this.authService.currentUser()?.role || 'ROLE_CUSTOMER';
   cartCount = () => this.cartService.itemCount();
 
-  switchRole(role: 'ROLE_ADMIN' | 'ROLE_CUSTOMER'): void {
-    this.authService.quickSwitchRole(role).subscribe({
-      next: () => {
-        this.viewChange.emit(role === 'ROLE_ADMIN' ? 'admin' : 'customer');
-      },
-      error: () => {
-        this.authService.setLocalFallback(role);
-        this.viewChange.emit(role === 'ROLE_ADMIN' ? 'admin' : 'customer');
-      }
-    });
+  setTab(tab: 'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin'): void {
+    this.activeTab = tab;
+    this.viewChange.emit(tab);
   }
 
   onNavigate(view: 'customer' | 'admin'): void {
-    this.viewChange.emit(view);
+    this.setTab(view === 'admin' ? 'admin' : 'catalog');
   }
 
   openCart(): void {
@@ -334,5 +328,10 @@ export class NavbarComponent {
 
   openAuthModal(): void {
     this.openAuth.emit();
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.setTab('catalog');
   }
 }

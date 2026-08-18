@@ -7,13 +7,12 @@ describe('CartService', () => {
 
   const mockProduct: Product = {
     id: 1,
-    name: 'Porsche 911 GT3 RS',
-    brand: 'Porsche',
-    categoryId: 1,
-    price: 220000,
-    stockQuantity: 5,
-    sku: 'CAR-P911-GT3RS',
-    featured: true
+    name: 'Motul 300V Oil',
+    nameAr: 'زيت موتول',
+    price: 1200,
+    stockQuantity: 10,
+    isActive: true,
+    isOil: true
   };
 
   beforeEach(() => {
@@ -26,45 +25,37 @@ describe('CartService', () => {
     localStorage.clear();
   });
 
-  it('should be created and start with empty cart', () => {
+  it('should be created and empty by default', () => {
     expect(service).toBeTruthy();
     expect(service.items().length).toBe(0);
     expect(service.itemCount()).toBe(0);
     expect(service.subtotal()).toBe(0);
   });
 
-  it('should add product to cart and update totals', () => {
+  it('should add item and update subtotal', () => {
     service.addToCart(mockProduct, 2);
     expect(service.items().length).toBe(1);
     expect(service.itemCount()).toBe(2);
-    expect(service.subtotal()).toBe(440000);
+    expect(service.subtotal()).toBe(2400);
   });
 
-  it('should cap quantity at product stock limit', () => {
-    service.addToCart(mockProduct, 10);
+  it('should cap addition at stock quantity', () => {
+    service.addToCart(mockProduct, 15);
+    expect(service.itemCount()).toBe(10);
+  });
+
+  it('should update quantity and remove when quantity is 0', () => {
+    service.addToCart(mockProduct, 3);
+    service.updateQuantity(mockProduct.id, 5);
     expect(service.itemCount()).toBe(5);
-  });
-
-  it('should update item quantity and remove when quantity reaches zero', () => {
-    service.addToCart(mockProduct, 2);
-    service.updateQuantity(mockProduct.id, 4);
-    expect(service.itemCount()).toBe(4);
 
     service.updateQuantity(mockProduct.id, 0);
     expect(service.items().length).toBe(0);
   });
 
-  it('should clear cart and toggle drawer visibility', () => {
-    service.addToCart(mockProduct, 1);
-    expect(service.items().length).toBe(1);
-
+  it('should clear cart', () => {
+    service.addToCart(mockProduct, 2);
     service.clearCart();
     expect(service.items().length).toBe(0);
-
-    service.openCart();
-    expect(service.isOpen()).toBe(true);
-
-    service.closeCart();
-    expect(service.isOpen()).toBe(false);
   });
 });

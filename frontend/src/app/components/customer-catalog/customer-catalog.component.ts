@@ -16,35 +16,30 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       <!-- Hero Banner -->
       <section class="hero-section">
         <div class="container hero-inner">
-          <div class="hero-content">
-            <span class="hero-tag">PREMIUM AUTOMOTIVE CATALOG</span>
-            <h1 class="hero-title">Engineered For <span class="highlight">Peak Performance</span></h1>
-            <p class="hero-description">
-              Browse exotic vehicles, track-tested performance components, monobloc forged wheels, and specialized motorsport parts.
-            </p>
+          <div class="hero-badge">قطع غيار أصلية • زيوت معتمدة • خدمة صيانة</div>
+          <h1 class="hero-title">متجر وورشة <span class="highlight">الأهرام للسيارات</span></h1>
+          <p class="hero-description">
+            جميع قطع الغيار وزيوت المحركات المستوردة مع توفير الصيانة الدورية وتنبيهات مواعيد تغيير الزيت، والدفع عند الاستلام كاش.
+          </p>
 
-            <!-- Search input in hero -->
-            <div class="hero-search-bar">
-              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input
-                type="text"
-                class="search-input"
-                [(ngModel)]="searchQuery"
-                (input)="onSearchChange()"
-                placeholder="Search by vehicle model, brand (Porsche, BMW, Brembo), or part SKU..."
-              />
-              <button class="btn btn-primary" (click)="applyFilters()">Filter</button>
-            </div>
+          <!-- Search bar in hero -->
+          <div class="hero-search-bar">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              class="search-input"
+              [(ngModel)]="searchQuery"
+              (input)="onSearchChange()"
+              placeholder="ابحث باسم القطعة، الماركة (تويوتا، هيونداي، بريمبو)، رقم القطعة (Part No)..."
+            />
+            <button class="btn btn-primary" (click)="applyFilters()">بحث</button>
           </div>
         </div>
       </section>
 
       <!-- Main Catalog Content -->
       <div class="container catalog-body">
-        <!-- Category Navigation Bar -->
+        <!-- Category Pills -->
         <div class="category-tabs">
           <button
             type="button"
@@ -52,7 +47,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
             [class.active]="selectedCategoryId === null"
             (click)="selectCategory(null)"
           >
-            All Products ({{ products.length }})
+            جميع القطع والزيوت ({{ products.length }})
           </button>
           <button
             type="button"
@@ -61,34 +56,58 @@ import { ImageHelper } from '../../core/utils/image-fallback';
             [class.active]="selectedCategoryId === cat.id"
             (click)="selectCategory(cat.id)"
           >
-            {{ cat.name }}
+            {{ cat.nameAr || cat.name }}
           </button>
+        </div>
+
+        <!-- Oil Viscosity Filter Tabs (If looking at oils or all) -->
+        <div class="oil-tabs-container">
+          <span class="oil-tabs-label">درجة لزوجة الزيت (Viscosity):</span>
+          <div class="oil-tabs">
+            <button
+              type="button"
+              class="oil-tab"
+              [class.active]="selectedViscosity === null"
+              (click)="selectViscosity(null)"
+            >
+              الكل
+            </button>
+            <button
+              type="button"
+              class="oil-tab"
+              *ngFor="let visc of oilViscosities"
+              [class.active]="selectedViscosity === visc"
+              (click)="selectViscosity(visc)"
+            >
+              {{ visc }}
+            </button>
+          </div>
         </div>
 
         <!-- Filter & Sorting Bar -->
         <div class="filter-bar">
           <div class="results-count">
-            Showing <strong>{{ filteredProducts.length }}</strong> products
+            المعروض: <strong>{{ filteredProducts.length }}</strong> منتج
           </div>
 
           <div class="filter-controls">
-            <label class="sort-label">Sort By:</label>
-            <select class="form-select sort-select" [(ngModel)]="sortBy" (change)="applySort()">
-              <option value="featured">Featured First</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="name">Name (A-Z)</option>
-              <option value="stock">Stock Available</option>
+            <label class="sort-label">ترتيب حسب:</label>
+            <select class="form-control sort-select" [(ngModel)]="sortBy" (change)="applySort()">
+              <option value="featured">الأبرز أولاً</option>
+              <option value="price-asc">السعر: من الأقل للأعلى</option>
+              <option value="price-desc">السعر: من الأعلى للأقل</option>
+              <option value="name">الاسم أبجدياً</option>
+              <option value="stock">الكمية المتوفرة</option>
             </select>
           </div>
         </div>
 
         <!-- Empty State -->
-        <div class="empty-state" *ngIf="!loading && filteredProducts.length === 0">
-          <div class="empty-emoji">🔍</div>
-          <h3>No products found</h3>
-          <p>Try refining your search keyword or clearing category filters.</p>
-          <button class="btn btn-secondary" (click)="resetFilters()">Reset Filters</button>
+        <div class="empty-state card" *ngIf="!loading && filteredProducts.length === 0">
+          <div class="empty-emoji">⚙️</div>
+          <h3>لا توجد منتجات مطابقة للبحث</h3>
+          <p>جرّب البحث برقم القطعة أو إزالة الفلاتر المحددة.</p>
+          <button class="btn btn-secondary" (click)="resetFilters()">إعادة ضبط البحث</button>
         </div>
 
         <!-- Product Cards Grid -->
@@ -97,36 +116,44 @@ import { ImageHelper } from '../../core/utils/image-fallback';
             <div class="card-media" (click)="viewProduct(product)">
               <img
                 [src]="getImageUrl(product)"
-                [alt]="product.name"
+                [alt]="product.nameAr || product.name"
                 class="product-img"
                 (error)="onImageError($event, product)"
                 loading="eager"
               />
               <div class="card-badges">
-                <span class="badge badge-blue" *ngIf="product.categoryName">{{ product.categoryName }}</span>
-                <span class="badge badge-amber" *ngIf="product.featured">Featured</span>
+                <span class="badge badge-gold" *ngIf="product.isOil">زيت محرك</span>
+                <span class="badge badge-blue" *ngIf="product.categoryNameAr || product.categoryName">
+                  {{ product.categoryNameAr || product.categoryName }}
+                </span>
               </div>
             </div>
 
             <div class="card-content">
               <div class="card-brand-row">
-                <span class="card-brand">{{ product.brand }}</span>
-                <span class="card-year" *ngIf="product.modelYear">{{ product.modelYear }}</span>
+                <span class="card-brand">{{ product.brand || 'قطع أصلية' }}</span>
+                <span class="card-partno" *ngIf="product.partNumber">#{{ product.partNumber }}</span>
               </div>
 
-              <h3 class="card-title" (click)="viewProduct(product)">{{ product.name }}</h3>
+              <h3 class="card-title" (click)="viewProduct(product)">
+                {{ product.nameAr || product.name }}
+              </h3>
 
-              <p class="card-desc">{{ product.description || 'Precision engineered automotive product.' }}</p>
-
-              <div class="card-specs-preview" *ngIf="product.specifications">
-                <span class="spec-text">{{ getFirstSpec(product.specifications) }}</span>
+              <div class="oil-spec-badge" *ngIf="product.isOil && (product.oilViscosity || product.oilPackageSize)">
+                <span *ngIf="product.oilViscosity">{{ product.oilViscosity }}</span>
+                <span *ngIf="product.oilPackageSize"> • {{ product.oilPackageSize }}</span>
               </div>
+
+              <p class="card-desc">{{ product.description || 'قطعة غيار معتمدة ذات جودة عالية.' }}</p>
 
               <div class="card-footer">
                 <div class="card-price-box">
-                  <span class="card-price">\${{ product.price | number:'1.2-2' }}</span>
+                  <div class="price-tag">
+                    <span>{{ product.price | number:'1.2-2' }}</span>
+                    <span class="price-currency">ج.م</span>
+                  </div>
                   <span class="card-stock" [class.in-stock]="product.stockQuantity > 0" [class.out-stock]="product.stockQuantity === 0">
-                    {{ product.stockQuantity > 0 ? (product.stockQuantity + ' in stock') : 'Out of stock' }}
+                    {{ product.stockQuantity > 0 ? ('متوفر (' + product.stockQuantity + ')') : 'نفذت الكمية' }}
                   </span>
                 </div>
 
@@ -135,9 +162,9 @@ import { ImageHelper } from '../../core/utils/image-fallback';
                     type="button"
                     class="btn btn-secondary btn-sm"
                     (click)="viewProduct(product)"
-                    title="View Full Details"
+                    title="تفاصيل القطعة"
                   >
-                    Specs
+                    تفاصيل
                   </button>
 
                   <button
@@ -146,7 +173,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
                     [disabled]="product.stockQuantity === 0"
                     (click)="addToCart(product)"
                   >
-                    Add to Cart
+                    إضافة للسلة
                   </button>
                 </div>
               </div>
@@ -165,95 +192,84 @@ import { ImageHelper } from '../../core/utils/image-fallback';
   `,
   styles: [`
     .catalog-page {
-      padding-bottom: var(--space-2xl);
+      padding-bottom: 3rem;
     }
 
-    /* Hero */
     .hero-section {
-      background: radial-gradient(circle at 50% 20%, #172033 0%, var(--bg-app) 75%);
+      background: radial-gradient(circle at 50% 20%, #1e293b 0%, var(--bg-primary) 80%);
       border-bottom: 1px solid var(--border-subtle);
-      padding: var(--space-2xl) 0 var(--space-xl);
+      padding: 3rem 0 2rem;
+      text-align: center;
     }
 
     .hero-inner {
-      text-align: center;
+      max-width: 760px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
-    .hero-content {
-      max-width: 720px;
-    }
-
-    .hero-tag {
-      font-size: 0.75rem;
+    .hero-badge {
+      font-size: 0.8rem;
       font-weight: 800;
-      letter-spacing: 0.15em;
-      color: var(--accent-cyan);
-      background: rgba(6, 182, 212, 0.1);
-      border: 1px solid rgba(6, 182, 212, 0.2);
-      padding: 0.3rem 0.8rem;
+      color: var(--accent-gold);
+      background: var(--accent-gold-subtle);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 0.35rem 1rem;
       border-radius: var(--radius-full);
-      display: inline-block;
-      margin-bottom: var(--space-md);
+      margin-bottom: 1rem;
     }
 
     .hero-title {
-      font-size: 2.5rem;
+      font-size: 2.2rem;
       font-weight: 900;
-      line-height: 1.15;
-      letter-spacing: -0.03em;
-      margin-bottom: var(--space-md);
-      color: var(--text-main);
+      color: #fff;
+      margin-bottom: 0.75rem;
     }
 
     .highlight {
-      color: var(--accent-cyan);
+      color: var(--accent-gold);
     }
 
     .hero-description {
-      color: var(--text-muted);
-      font-size: 1rem;
+      color: var(--text-secondary);
+      font-size: 1.05rem;
       line-height: 1.6;
-      margin-bottom: var(--space-xl);
+      margin-bottom: 1.75rem;
     }
 
     .hero-search-bar {
       display: flex;
       align-items: center;
-      background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 0.35rem 0.5rem 0.35rem 1rem;
       gap: 0.75rem;
-      box-shadow: var(--shadow-lg);
-      transition: border-color var(--transition-fast);
+      width: 100%;
+      box-shadow: var(--shadow-md);
     }
 
     .hero-search-bar:focus-within {
-      border-color: var(--accent-cyan);
+      border-color: var(--accent-gold);
     }
 
     .search-icon {
-      width: 18px;
-      height: 18px;
-      color: var(--text-dim);
+      font-size: 1.1rem;
     }
 
     .search-input {
       flex: 1;
       background: transparent;
       border: none;
-      color: var(--text-main);
-      font-size: 0.95rem;
+      color: #fff;
+      font-size: 1rem;
       outline: none;
-      font-family: inherit;
     }
 
-    /* Body */
     .catalog-body {
-      padding-top: var(--space-xl);
+      padding-top: 2rem;
     }
 
     .category-tabs {
@@ -262,47 +278,84 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       overflow-x: auto;
       padding-bottom: 0.5rem;
       border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: var(--space-lg);
+      margin-bottom: 1rem;
     }
 
     .cat-tab {
-      background-color: var(--bg-surface);
+      background-color: var(--bg-secondary);
       border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
+      color: var(--text-secondary);
       padding: 0.5rem 1rem;
       border-radius: var(--radius-md);
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       transition: all var(--transition-fast);
     }
 
     .cat-tab:hover {
-      color: var(--text-main);
-      border-color: #3b486a;
+      color: #fff;
+      border-color: var(--accent-gold);
     }
 
     .cat-tab.active {
-      background-color: var(--accent-primary);
-      color: #ffffff;
-      border-color: var(--accent-primary);
+      background-color: var(--accent-gold);
+      color: #000;
+      border-color: var(--accent-gold);
+    }
+
+    .oil-tabs-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      background: var(--bg-secondary);
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .oil-tabs-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .oil-tabs {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .oil-tab {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .oil-tab.active {
+      background: var(--accent-blue);
+      color: #000;
+      border-color: var(--accent-blue);
     }
 
     .filter-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: var(--space-lg);
+      margin-bottom: 1.5rem;
     }
 
     .results-count {
-      color: var(--text-muted);
-      font-size: 0.85rem;
-    }
-
-    .results-count strong {
-      color: var(--text-main);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
     }
 
     .filter-controls {
@@ -313,32 +366,31 @@ import { ImageHelper } from '../../core/utils/image-fallback';
 
     .sort-label {
       font-size: 0.85rem;
-      color: var(--text-dim);
+      color: var(--text-muted);
     }
 
     .sort-select {
       width: auto;
-      padding: 0.4rem 0.8rem;
-      font-size: 0.85rem;
+      padding: 0.35rem 0.75rem;
     }
 
-    /* Grid */
     .product-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: var(--space-lg);
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
     }
 
     .product-card {
       display: flex;
       flex-direction: column;
-      cursor: default;
+      padding: 0;
+      overflow: hidden;
     }
 
     .card-media {
       position: relative;
-      background-color: #080b12;
-      height: 190px;
+      background-color: #0b1118;
+      height: 180px;
       cursor: pointer;
       overflow: hidden;
     }
@@ -347,24 +399,24 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.4s ease;
+      transition: transform 0.3s ease;
       display: block;
     }
 
     .product-card:hover .product-img {
-      transform: scale(1.04);
+      transform: scale(1.03);
     }
 
     .card-badges {
       position: absolute;
       top: 0.6rem;
-      left: 0.6rem;
+      right: 0.6rem;
       display: flex;
       gap: 0.4rem;
     }
 
     .card-content {
-      padding: var(--space-md);
+      padding: 1.25rem;
       display: flex;
       flex-direction: column;
       flex: 1;
@@ -374,61 +426,55 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.35rem;
     }
 
     .card-brand {
       font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--accent-cyan);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-weight: 800;
+      color: var(--accent-gold);
     }
 
-    .card-year {
+    .card-partno {
       font-size: 0.75rem;
-      color: var(--text-dim);
-      font-weight: 600;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
     }
 
     .card-title {
       font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-main);
+      font-weight: 800;
+      color: #fff;
       margin-bottom: 0.4rem;
       cursor: pointer;
-      line-height: 1.25;
     }
 
     .card-title:hover {
-      color: var(--accent-cyan);
+      color: var(--accent-gold);
+    }
+
+    .oil-spec-badge {
+      display: inline-block;
+      background: var(--accent-blue-subtle);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      width: fit-content;
     }
 
     .card-desc {
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      line-height: 1.4;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      line-height: 1.5;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      margin-bottom: 0.6rem;
-    }
-
-    .card-specs-preview {
-      background-color: var(--bg-surface-elevated);
-      padding: 0.3rem 0.5rem;
-      border-radius: var(--radius-sm);
-      margin-bottom: var(--space-md);
-    }
-
-    .spec-text {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: block;
+      margin-bottom: 1rem;
     }
 
     .card-footer {
@@ -437,7 +483,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       align-items: center;
       justify-content: space-between;
       border-top: 1px solid var(--border-subtle);
-      padding-top: 0.75rem;
+      padding-top: 0.85rem;
     }
 
     .card-price-box {
@@ -445,23 +491,17 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       flex-direction: column;
     }
 
-    .card-price {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
     .card-stock {
-      font-size: 0.7rem;
-      font-weight: 600;
+      font-size: 0.75rem;
+      font-weight: 700;
     }
 
     .card-stock.in-stock {
-      color: var(--accent-emerald);
+      color: var(--status-success);
     }
 
     .card-stock.out-stock {
-      color: var(--accent-rose);
+      color: var(--status-danger);
     }
 
     .card-actions {
@@ -469,18 +509,17 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       gap: 0.4rem;
     }
 
-    /* States */
     .empty-state {
       text-align: center;
-      padding: var(--space-2xl) 0;
+      padding: 3rem 1.5rem;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: var(--space-md);
+      gap: 0.75rem;
     }
 
     .empty-emoji {
-      font-size: 2.5rem;
+      font-size: 3rem;
     }
   `]
 })
@@ -493,7 +532,10 @@ export class CustomerCatalogComponent implements OnInit {
   categories: Category[] = [];
   filteredProducts: Product[] = [];
 
+  oilViscosities = ['0W-20', '5W-30', '5W-40', '10W-40', '15W-40', '20W-50'];
+
   selectedCategoryId: number | null = null;
+  selectedViscosity: string | null = null;
   searchQuery = '';
   sortBy = 'featured';
   loading = false;
@@ -506,7 +548,7 @@ export class CustomerCatalogComponent implements OnInit {
   }
 
   loadCategories(): void {
-    this.productService.getCategories().subscribe({
+    this.productService.getActiveCategories().subscribe({
       next: res => {
         if (res.data) {
           this.categories = res.data;
@@ -518,7 +560,7 @@ export class CustomerCatalogComponent implements OnInit {
 
   loadProducts(): void {
     this.loading = true;
-    this.productService.getAllProducts().subscribe({
+    this.productService.getActiveProducts().subscribe({
       next: res => {
         this.loading = false;
         if (res.data) {
@@ -539,6 +581,11 @@ export class CustomerCatalogComponent implements OnInit {
     this.applyFilters();
   }
 
+  selectViscosity(visc: string | null): void {
+    this.selectedViscosity = visc;
+    this.applyFilters();
+  }
+
   onSearchChange(): void {
     this.applyFilters();
   }
@@ -550,12 +597,18 @@ export class CustomerCatalogComponent implements OnInit {
       result = result.filter(p => p.categoryId === this.selectedCategoryId);
     }
 
+    if (this.selectedViscosity !== null) {
+      result = result.filter(p => p.oilViscosity === this.selectedViscosity);
+    }
+
     if (this.searchQuery.trim()) {
       const q = this.searchQuery.toLowerCase().trim();
       result = result.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q) ||
-        p.sku.toLowerCase().includes(q) ||
+        (p.name && p.name.toLowerCase().includes(q)) ||
+        (p.nameAr && p.nameAr.toLowerCase().includes(q)) ||
+        (p.brand && p.brand.toLowerCase().includes(q)) ||
+        (p.partNumber && p.partNumber.toLowerCase().includes(q)) ||
+        (p.oemNumber && p.oemNumber.toLowerCase().includes(q)) ||
         (p.description && p.description.toLowerCase().includes(q))
       );
     }
@@ -570,7 +623,7 @@ export class CustomerCatalogComponent implements OnInit {
     } else if (this.sortBy === 'price-desc') {
       this.filteredProducts.sort((a, b) => b.price - a.price);
     } else if (this.sortBy === 'name') {
-      this.filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
+      this.filteredProducts.sort((a, b) => (a.nameAr || a.name).localeCompare(b.nameAr || b.name));
     } else if (this.sortBy === 'stock') {
       this.filteredProducts.sort((a, b) => b.stockQuantity - a.stockQuantity);
     } else if (this.sortBy === 'featured') {
@@ -580,6 +633,7 @@ export class CustomerCatalogComponent implements OnInit {
 
   resetFilters(): void {
     this.selectedCategoryId = null;
+    this.selectedViscosity = null;
     this.searchQuery = '';
     this.sortBy = 'featured';
     this.applyFilters();
@@ -597,18 +651,13 @@ export class CustomerCatalogComponent implements OnInit {
     if (product.imageUrl && product.imageUrl.startsWith('data:image')) {
       return product.imageUrl;
     }
-    return product.imageUrl || ImageHelper.getFallbackImage(product.sku, product.categoryName);
+    return product.imageUrl || ImageHelper.getFallbackImage(product.partNumber || product.name, product.categoryName, product.isOil);
   }
 
   onImageError(event: Event, product: Product): void {
     const target = event.target as HTMLImageElement;
     if (target) {
-      target.src = ImageHelper.getFallbackImage(product.sku, product.categoryName);
+      target.src = ImageHelper.getFallbackImage(product.partNumber || product.name, product.categoryName, product.isOil);
     }
-  }
-
-  getFirstSpec(specs: string): string {
-    if (!specs) return '';
-    return specs.split('|')[0].trim();
   }
 }
