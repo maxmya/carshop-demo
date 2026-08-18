@@ -27,16 +27,6 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
               <span class="brand-caption">النظام الداخلي لإدارة المنتجات، العملاء، الصيانات، والطلبات</span>
             </div>
           </div>
-
-          <div class="admin-user-controls" *ngIf="authService.currentUser() as user">
-            <div class="user-meta">
-              <span class="user-role-tag">مدير النظام</span>
-              <span class="user-name">{{ user.fullName || user.username }}</span>
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="authService.logout()">
-              خروج
-            </button>
-          </div>
         </div>
       </header>
 
@@ -1184,29 +1174,6 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
     .brand-caption {
       font-size: 0.75rem;
       color: var(--color-text-muted);
-    }
-
-    .admin-user-controls {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-    }
-
-    .user-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-    }
-
-    .user-role-tag {
-      font-size: 0.65rem;
-      color: var(--color-primary);
-      font-weight: 700;
-    }
-
-    .user-name {
-      font-size: 0.85rem;
-      font-weight: 700;
     }
 
     /* Tab Navigation */
