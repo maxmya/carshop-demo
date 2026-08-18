@@ -28,6 +28,7 @@ import { AuthService } from './core/services/auth.service';
     <div class="app-layout">
       <!-- Global Navigation -->
       <app-navbar
+        [currentTab]="activeTab"
         (viewChange)="onViewChange($event)"
         (openAuth)="showAuthModal = true"
       ></app-navbar>
@@ -51,8 +52,8 @@ import { AuthService } from './core/services/auth.service';
         (loginSuccess)="onAuthSuccess()"
       ></app-auth-modal>
 
-      <!-- Clean Neutral Footer with Placeholders -->
-      <footer class="app-footer">
+      <!-- Customer Storefront Footer -->
+      <footer class="app-footer" *ngIf="activeTab !== 'admin'">
         <div class="container footer-inner">
           <div class="footer-about">
             <div class="footer-brand">[BUSINESS_NAME]</div>
@@ -90,6 +91,14 @@ import { AuthService } from './core/services/auth.service';
             <a (click)="activeTab = 'admin'" class="admin-discreet-link">دخول الإدارة</a>
             <span class="tech-tag">Spring Boot 3 + Angular 22 + PostgreSQL + Liquibase</span>
           </div>
+        </div>
+      </footer>
+
+      <!-- Admin Compact Footer -->
+      <footer class="admin-portal-footer" *ngIf="activeTab === 'admin'">
+        <div class="container admin-footer-inner">
+          <span class="admin-footer-text">لوحة إدارة المتجر &copy; 2026 [BUSINESS_NAME] — بيئة إدارة العمليات الداخلية</span>
+          <a (click)="activeTab = 'catalog'" class="store-return-link">👁️ العودة لمعاينة المتجر العام</a>
         </div>
       </footer>
     </div>
@@ -200,6 +209,38 @@ import { AuthService } from './core/services/auth.service';
       padding: 0.2rem 0.6rem;
       border-radius: var(--radius-sm);
       border: 1px solid var(--color-border);
+    }
+
+    .admin-portal-footer {
+      background-color: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      padding: 1.25rem 0;
+      margin-top: auto;
+    }
+
+    .admin-footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .admin-footer-text {
+      font-weight: 700;
+    }
+
+    .store-return-link {
+      color: var(--color-primary);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .store-return-link:hover {
+      color: var(--color-primary-hover);
     }
 
     @media (max-width: 768px) {
