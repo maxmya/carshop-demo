@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="006-create-maintenance-tables" author="carshop">
+        <!-- Maintenance Service Types -->
+        <createTable tableName="maintenance_service_types">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_maintenance_service_types"/>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_maint_st_name"/>
+            </column>
+            <column name="name_ar" type="VARCHAR(100)"/>
+            <column name="default_interval_days" type="INT"/>
+            <column name="default_interval_km" type="INT"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- General Maintenance Records -->
+        <createTable tableName="maintenance_records">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_maintenance_records"/>
+            </column>
+            <column name="vehicle_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_maint_records_vehicle" references="vehicles(id)"/>
+            </column>
+            <column name="service_type_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_maint_records_service_type" references="maintenance_service_types(id)"/>
+            </column>
+            <column name="last_date" type="DATE"/>
+            <column name="last_mileage" type="INT"/>
+            <column name="next_date" type="DATE"/>
+            <column name="next_mileage" type="INT"/>
+            <column name="notes" type="VARCHAR(1000)"/>
+            <column name="created_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <createIndex tableName="maintenance_records" indexName="idx_maint_records_vehicle">
+            <column name="vehicle_id"/>
+        </createIndex>
+
+        <!-- Oil Change Records -->
+        <createTable tableName="oil_change_records">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_oil_change_records"/>
+            </column>
+            <column name="vehicle_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_oil_records_vehicle" references="vehicles(id)"/>
+            </column>
+            <column name="oil_product_id" type="BIGINT">
+                <constraints foreignKeyName="fk_oil_records_product" references="products(id)"/>
+            </column>
+            <column name="oil_brand" type="VARCHAR(100)"/>
+            <column name="oil_viscosity" type="VARCHAR(50)"/>
+            <column name="change_date" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mileage_at_change" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="next_date" type="DATE"/>
+            <column name="next_mileage" type="INT"/>
+            <column name="notes" type="VARCHAR(1000)"/>
+            <column name="created_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <createIndex tableName="oil_change_records" indexName="idx_oil_records_vehicle">
+            <column name="vehicle_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

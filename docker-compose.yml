@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: carshop-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: autoparts_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      # Mapped to host port 5433 to avoid collision with local host PostgreSQL on 5432
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d autoparts_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - carshop_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: carshop-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/autoparts_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_LIQUIBASE_ENABLED: "true"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      JWT_SECRET: 9a3f78b2c45d6e1f8a9b0c2d4e6f8a1b3c5d7e9f0a2b4c6d8e0f2a4b6c8d0e2f
+      APP_ADMIN_USERNAME: ${APP_ADMIN_USERNAME:-}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-admin@shop.local}
+      APP_ADMIN_FULLNAME: ${APP_ADMIN_FULLNAME:-Shop Administrator}
+    ports:
+      - "8080:8080"
+    networks:
+      - carshop_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: carshop-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      # Mapped to port 80 by default (override with FRONTEND_PORT=4200 if ng serve is stopped)
+      - "${FRONTEND_PORT:-80}:80"
+    networks:
+      - carshop_network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  carshop_network:
+    driver: bridge

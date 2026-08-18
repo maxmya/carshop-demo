@@ -1,0 +1,84 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { ApiResponse } from '../models/user.model';
+import { Category, Product, ProductRequest } from '../models/product.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ProductService {
+  private http = inject(HttpClient);
+  private apiUrl = 'http://localhost:8080/api';
+
+  // --- Customer Endpoints ---
+  getActiveProducts(): Observable<ApiResponse<Product[]>> {
+    return this.http.get<ApiResponse<Product[]>>(`${this.apiUrl}/products`);
+  }
+
+  getProductById(id: number): Observable<ApiResponse<Product>> {
+    return this.http.get<ApiResponse<Product>>(`${this.apiUrl}/products/${id}`);
+  }
+
+  searchProducts(query: string): Observable<ApiResponse<Product[]>> {
+    const params = new HttpParams().set('q', query);
+    return this.http.get<ApiResponse<Product[]>>(`${this.apiUrl}/products/search`, { params });
+  }
+
+  getProductsByCategory(categoryId: number): Observable<ApiResponse<Product[]>> {
+    return this.http.get<ApiResponse<Product[]>>(`${this.apiUrl}/products/category/${categoryId}`);
+  }
+
+  getFeaturedProducts(): Observable<ApiResponse<Product[]>> {
+    return this.http.get<ApiResponse<Product[]>>(`${this.apiUrl}/products/featured`);
+  }
+
+  getOilProducts(): Observable<ApiResponse<Product[]>> {
+    return this.http.get<ApiResponse<Product[]>>(`${this.apiUrl}/products/oils`);
+  }
+
+  getActiveCategories(): Observable<ApiResponse<Category[]>> {
+    return this.http.get<ApiResponse<Category[]>>(`${this.apiUrl}/categories`);
+  }
+
+  // --- Admin Endpoints ---
+  getAllProductsAdmin(): Observable<ApiResponse<Product[]>> {
+    return this.http.get<ApiResponse<Product[]>>(`${this.apiUrl}/admin/products`);
+  }
+
+  getAllCategoriesAdmin(): Observable<ApiResponse<Category[]>> {
+    return this.http.get<ApiResponse<Category[]>>(`${this.apiUrl}/admin/categories`);
+  }
+
+  createProduct(request: ProductRequest): Observable<ApiResponse<Product>> {
+    return this.http.post<ApiResponse<Product>>(`${this.apiUrl}/products`, request);
+  }
+
+  updateProduct(id: number, request: ProductRequest): Observable<ApiResponse<Product>> {
+    return this.http.put<ApiResponse<Product>>(`${this.apiUrl}/products/${id}`, request);
+  }
+
+  updateStock(id: number, quantity: number): Observable<ApiResponse<Product>> {
+    return this.http.patch<ApiResponse<Product>>(`${this.apiUrl}/products/${id}/stock`, { quantity });
+  }
+
+  toggleActive(id: number, isActive: boolean): Observable<ApiResponse<Product>> {
+    return this.http.patch<ApiResponse<Product>>(`${this.apiUrl}/products/${id}/status`, { isActive });
+  }
+
+  deleteProduct(id: number): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>(`${this.apiUrl}/products/${id}`);
+  }
+
+  createCategory(category: Partial<Category>): Observable<ApiResponse<Category>> {
+    return this.http.post<ApiResponse<Category>>(`${this.apiUrl}/categories`, category);
+  }
+
+  updateCategory(id: number, category: Partial<Category>): Observable<ApiResponse<Category>> {
+    return this.http.put<ApiResponse<Category>>(`${this.apiUrl}/categories/${id}`, category);
+  }
+
+  deleteCategory(id: number): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>(`${this.apiUrl}/categories/${id}`);
+  }
+}
