@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CartService } from '../../core/services/cart.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -8,19 +8,20 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <header class="navbar">
+    <header class="navbar" [class.admin-mode-bar]="currentTab === 'admin'">
       <div class="container nav-inner">
         <!-- Brand Logo & Name Placeholder -->
-        <div class="nav-brand" (click)="selectTab('catalog')">
+        <div class="nav-brand" (click)="selectTab(currentTab === 'admin' ? 'admin' : 'catalog')">
           <div class="brand-badge">[LOGO]</div>
           <div class="brand-text">
             <span class="brand-title">[BUSINESS_NAME]</span>
-            <span class="brand-sub">قطع غيار وزيوت وصيانة سيارات</span>
+            <span class="brand-sub" *ngIf="currentTab !== 'admin'">قطع غيار وزيوت وصيانة سيارات</span>
+            <span class="brand-sub admin-sub-badge" *ngIf="currentTab === 'admin'">لوحة تحكم وإدارة المتجر</span>
           </div>
         </div>
 
-        <!-- Navigation Links (Customer Views) -->
-        <nav class="nav-links">
+        <!-- Navigation Links: ONLY rendered in Customer Mode -->
+        <nav class="nav-links" *ngIf="currentTab !== 'admin'">
           <button
             type="button"
             class="nav-link"
@@ -55,21 +56,40 @@ import { AuthService } from '../../core/services/auth.service';
           </button>
         </nav>
 
+        <!-- Admin Mode Center Label -->
+        <div class="admin-mode-indicator" *ngIf="currentTab === 'admin'">
+          <span class="admin-indicator-pill">⚙️ بيئة الإدارة والعمليات الداخلية</span>
+        </div>
+
         <!-- Right / Action Controls -->
         <div class="nav-actions">
-          <!-- Admin Portal Access: Only displayed if currently logged in as Administrator -->
+          <!-- In Customer Mode: Show Admin Portal Link if Admin -->
           <button
-            *ngIf="authService.isAdmin()"
+            *ngIf="currentTab !== 'admin' && authService.isAdmin()"
             type="button"
             class="portal-btn"
-            [class.active]="currentTab === 'admin'"
             (click)="selectTab('admin')"
           >
             ⚙️ لوحة الإدارة
           </button>
 
-          <!-- Shopping Cart Trigger (COD) -->
-          <button type="button" class="cart-btn" (click)="cartService.openCart()">
+          <!-- In Admin Mode: Show Return to Storefront preview button -->
+          <button
+            *ngIf="currentTab === 'admin'"
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="selectTab('catalog')"
+          >
+            👁️ معاينة المتجر للعملاء
+          </button>
+
+          <!-- Shopping Cart Trigger (COD) - ONLY shown in customer mode -->
+          <button
+            *ngIf="currentTab !== 'admin'"
+            type="button"
+            class="cart-btn"
+            (click)="cartService.openCart()"
+          >
             <span class="cart-icon">🛒</span>
             <span class="cart-label">السلة</span>
             <span class="cart-badge" *ngIf="cartService.itemCount() > 0">
@@ -99,6 +119,11 @@ import { AuthService } from '../../core/services/auth.service';
       position: sticky;
       top: 0;
       z-index: 900;
+    }
+
+    .navbar.admin-mode-bar {
+      border-bottom: 2px solid var(--color-primary);
+      background-color: var(--color-surface);
     }
 
     .nav-inner {
@@ -144,6 +169,11 @@ import { AuthService } from '../../core/services/auth.service';
       color: var(--color-text-muted);
     }
 
+    .admin-sub-badge {
+      color: var(--color-primary);
+      font-weight: 700;
+    }
+
     .nav-links {
       display: flex;
       align-items: center;
@@ -172,6 +202,21 @@ import { AuthService } from '../../core/services/auth.service';
       background-color: var(--color-primary-subtle);
     }
 
+    .admin-mode-indicator {
+      display: flex;
+      align-items: center;
+    }
+
+    .admin-indicator-pill {
+      background-color: var(--color-primary-subtle);
+      border: 1px solid var(--color-border);
+      color: var(--color-primary);
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
     .nav-actions {
       display: flex;
       align-items: center;
@@ -192,13 +237,7 @@ import { AuthService } from '../../core/services/auth.service';
 
     .portal-btn:hover {
       border-color: var(--color-primary);
-      color: var(--color-text);
-    }
-
-    .portal-btn.active {
-      background-color: var(--color-primary);
-      color: #ffffff;
-      border-color: var(--color-primary);
+      color: var(--color-primary);
     }
 
     .cart-btn {
@@ -258,17 +297,19 @@ import { AuthService } from '../../core/services/auth.service';
       .nav-links {
         display: none;
       }
+      .admin-mode-indicator {
+        display: none;
+      }
     }
   `]
 })
 export class NavbarComponent {
+  @Input() currentTab: 'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin' = 'catalog';
   @Output() viewChange = new EventEmitter<'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin'>();
   @Output() openAuth = new EventEmitter<void>();
 
   cartService = inject(CartService);
   authService = inject(AuthService);
-
-  currentTab: 'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin' = 'catalog';
 
   selectTab(tab: 'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin'): void {
     this.currentTab = tab;
