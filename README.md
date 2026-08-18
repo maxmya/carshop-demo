@@ -359,16 +359,28 @@ docker compose ps
 
 ## 9. Deployment and Operational Runbook
 
-### 9.1 Prerequisites
+### 9.1 Interactive CLI Project Initialization (Recommended)
+The repository includes an interactive initialization CLI script (`init.sh`) that prompts for business details, administrator credentials, and network ports, generates `.env`, provisions containers, and bootstraps the initial admin account:
+
+```bash
+# Make executable and launch interactive setup wizard
+chmod +x init.sh
+./init.sh
+
+# Or run non-interactively with custom parameters
+./init.sh -y --business-name "مركز الصيانة وقطع الغيار" --phone "01000000000" --admin-user "admin" --admin-pass "admin"
+```
+
+### 9.2 Prerequisites
 - Docker 24+ and Docker Compose v2+
 - (For local native development) OpenJDK 21 LTS, Maven 3.9+, Node.js 22+, npm 10+
 
-### 9.2 Port Configuration
+### 9.3 Port Configuration
 - **Frontend Web Ingress**: `http://localhost:80`
 - **Backend REST API**: `http://localhost:8080/api`
 - **PostgreSQL Database**: `localhost:5433` (mapped from container `5432` to avoid host conflicts)
 
-### 9.3 Launch Commands
+### 9.4 Manual Docker Compose Launch
 ```bash
 # Clone the repository
 git clone git@github.com:maxmya/carshop.git
