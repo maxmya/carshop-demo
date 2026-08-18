@@ -118,7 +118,7 @@ import { AuthService } from '../../core/services/auth.service';
 
     .brand-badge {
       background-color: var(--color-primary-subtle);
-      border: 1px solid rgba(217, 119, 6, 0.4);
+      border: 1px solid var(--color-border-strong);
       color: var(--color-primary);
       padding: 0.35rem 0.65rem;
       border-radius: var(--radius-sm);
@@ -197,7 +197,7 @@ import { AuthService } from '../../core/services/auth.service';
 
     .portal-btn.active {
       background-color: var(--color-primary);
-      color: #000;
+      color: #ffffff;
       border-color: var(--color-primary);
     }
 
@@ -221,7 +221,7 @@ import { AuthService } from '../../core/services/auth.service';
 
     .cart-badge {
       background-color: var(--color-primary);
-      color: #000;
+      color: #ffffff;
       font-size: 0.75rem;
       font-weight: 900;
       padding: 0.1rem 0.45rem;

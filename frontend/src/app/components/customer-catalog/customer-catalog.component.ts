@@ -189,7 +189,8 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
       overflow: hidden;
-      background-color: var(--color-bg);
+      background-color: var(--color-surface);
+      box-shadow: var(--shadow-sm);
     }
 
     .search-input {
@@ -208,7 +209,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
 
     .search-btn {
       background-color: var(--color-primary);
-      color: #000;
+      color: #ffffff;
       border: none;
       padding: 0 1.5rem;
       font-weight: 800;
@@ -243,12 +244,12 @@ import { ImageHelper } from '../../core/utils/image-fallback';
 
     .cat-pill:hover {
       border-color: var(--color-primary);
-      color: var(--color-text);
+      color: var(--color-primary);
     }
 
     .cat-pill.active {
       background-color: var(--color-primary);
-      color: #000;
+      color: #ffffff;
       border-color: var(--color-primary);
     }
 
@@ -285,7 +286,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
 
     .visc-pill.active {
       background-color: var(--color-primary);
-      color: #000;
+      color: #ffffff;
       border-color: var(--color-primary);
     }
 
@@ -316,13 +317,17 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       flex-direction: column;
       padding: 0;
       overflow: hidden;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
     }
 
     .product-img-wrapper {
       position: relative;
       width: 100%;
       height: 180px;
-      background-color: #060b10;
+      background-color: var(--color-surface-hover);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -345,7 +350,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       top: 0.5rem;
       right: 0.5rem;
       background-color: var(--color-primary);
-      color: #000;
+      color: #ffffff;
       font-size: 0.75rem;
       font-weight: 900;
       padding: 0.15rem 0.5rem;

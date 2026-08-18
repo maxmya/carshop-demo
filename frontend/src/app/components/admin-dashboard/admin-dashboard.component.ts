@@ -1544,9 +1544,9 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
     }
 
     .plate-badge {
-      background-color: #000;
+      background-color: var(--color-surface-hover);
       border: 1px solid var(--color-border-strong);
-      color: #fff;
+      color: var(--color-text);
       font-weight: 800;
       font-size: 0.75rem;
       padding: 0.2rem 0.5rem;
@@ -1563,11 +1563,11 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
       font-weight: 800;
     }
 
-    .status-pill.pending { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid rgba(245, 158, 11, 0.3); }
-    .status-pill.confirmed { background: var(--color-secondary-subtle); color: var(--color-secondary); border: 1px solid rgba(2, 132, 199, 0.3); }
-    .status-pill.preparing { background: rgba(168, 85, 247, 0.12); color: #a855f7; border: 1px solid rgba(168, 85, 247, 0.3); }
-    .status-pill.completed { background: var(--color-success-bg); color: var(--color-success); border: 1px solid rgba(16, 185, 129, 0.3); }
-    .status-pill.cancelled { background: var(--color-error-bg); color: var(--color-error); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .status-pill.pending { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+    .status-pill.confirmed { background: var(--color-info-bg); color: var(--color-info); border: 1px solid var(--color-info-border); }
+    .status-pill.preparing { background: var(--color-secondary-subtle); color: var(--color-secondary); border: 1px solid rgba(15, 118, 110, 0.3); }
+    .status-pill.completed { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .status-pill.cancelled { background: var(--color-error-bg); color: var(--color-error); border: 1px solid var(--color-error-border); }
 
     /* Empty States */
     .empty-state {
@@ -1589,8 +1589,8 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(5, 8, 12, 0.85);
-      backdrop-filter: blur(4px);
+      background-color: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
       z-index: 1000;
       display: flex;
       align-items: center;
@@ -1599,15 +1599,15 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
     }
 
     .modal-dialog {
-      background-color: #131d27;
-      border: 1px solid var(--color-border-strong);
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
       padding: 2rem;
       width: 100%;
       max-width: 560px;
       max-height: 90vh;
       overflow-y: auto;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
+      box-shadow: var(--shadow-modal);
       box-sizing: border-box;
     }
 

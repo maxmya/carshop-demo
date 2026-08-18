@@ -132,7 +132,10 @@ import { Order } from '../../core/models/order.model';
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--color-border);
+      background-color: var(--color-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
     }
 
     .order-header {
@@ -148,12 +151,12 @@ import { Order } from '../../core/models/order.model';
     }
 
     .order-num-label {
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
       font-size: 0.9rem;
     }
 
     .order-num-val {
-      color: var(--accent-gold);
+      color: var(--color-primary);
       font-weight: 900;
       font-family: var(--font-mono);
       font-size: 1.1rem;
@@ -167,40 +170,40 @@ import { Order } from '../../core/models/order.model';
     }
 
     .status-pending {
-      background: var(--status-warning-bg);
-      color: var(--status-warning);
-      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: var(--color-warning-bg);
+      color: var(--color-warning);
+      border: 1px solid var(--color-warning-border);
     }
 
     .status-confirmed {
-      background: var(--status-info-bg);
-      color: var(--status-info);
-      border: 1px solid rgba(6, 182, 212, 0.4);
+      background: var(--color-info-bg);
+      color: var(--color-info);
+      border: 1px solid var(--color-info-border);
     }
 
     .status-completed {
-      background: var(--status-success-bg);
-      color: var(--status-success);
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: var(--color-success-bg);
+      color: var(--color-success);
+      border: 1px solid var(--color-success-border);
     }
 
     .status-cancelled {
-      background: var(--status-danger-bg);
-      color: var(--status-danger);
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: var(--color-error-bg);
+      color: var(--color-error);
+      border: 1px solid var(--color-error-border);
     }
 
     .order-meta-row {
       display: flex;
       justify-content: space-between;
       font-size: 0.85rem;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border-subtle);
+      color: var(--color-text-muted);
+      border-bottom: 1px solid var(--color-border);
       padding-bottom: 0.6rem;
     }
 
     .cod-tag {
-      color: var(--accent-gold);
+      color: var(--color-primary);
       font-weight: 700;
     }
 
@@ -208,9 +211,10 @@ import { Order } from '../../core/models/order.model';
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-      background: var(--bg-tertiary);
+      background: var(--color-surface-hover);
       padding: 0.85rem;
       border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
     }
 
     .order-item-row {
@@ -221,7 +225,7 @@ import { Order } from '../../core/models/order.model';
     }
 
     .qty-multiplier {
-      color: var(--accent-blue);
+      color: var(--color-secondary);
       font-weight: 700;
     }
 

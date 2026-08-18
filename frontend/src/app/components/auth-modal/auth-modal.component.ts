@@ -111,9 +111,9 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
       position: relative;
       background-color: var(--color-surface);
       background: var(--color-surface);
-      border: 1px solid var(--color-border-strong);
+      border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
+      box-shadow: var(--shadow-modal);
     }
 
     .modal-close-btn {
@@ -122,14 +122,14 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
       left: 1rem;
       background: transparent;
       border: none;
-      color: var(--text-muted);
+      color: var(--color-text-muted);
       font-size: 1.1rem;
       cursor: pointer;
       padding: 4px;
     }
 
     .modal-close-btn:hover {
-      color: #fff;
+      color: var(--color-text);
     }
 
     .auth-header {
@@ -141,18 +141,18 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
       display: inline-block;
       font-size: 0.75rem;
       font-weight: 900;
-      color: var(--accent-gold);
+      color: var(--color-primary);
       margin-bottom: 0.4rem;
     }
 
     .auth-header h2 {
       font-size: 1.4rem;
       font-weight: 900;
-      color: #fff;
+      color: var(--color-text);
     }
 
     .auth-sub {
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
       font-size: 0.85rem;
       margin-top: 0.25rem;
     }
@@ -160,17 +160,18 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
     .auth-tabs {
       display: flex;
       gap: 0.5rem;
-      background: var(--bg-tertiary);
+      background: var(--color-surface-hover);
       padding: 3px;
       border-radius: var(--radius-md);
       margin-bottom: 1.25rem;
+      border: 1px solid var(--color-border);
     }
 
     .auth-tab {
       flex: 1;
       background: transparent;
       border: none;
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
       padding: 0.5rem;
       border-radius: var(--radius-sm);
       font-size: 0.85rem;
@@ -180,14 +181,14 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
     }
 
     .auth-tab.active {
-      background: var(--accent-gold);
-      color: #000;
+      background: var(--color-primary);
+      color: #ffffff;
     }
 
     .bootstrap-banner {
-      background: var(--accent-gold-subtle);
-      border: 1px solid var(--accent-gold);
-      color: var(--accent-gold);
+      background: var(--color-primary-subtle);
+      border: 1px solid var(--color-border);
+      color: var(--color-primary);
       padding: 0.75rem;
       border-radius: var(--radius-md);
       font-size: 0.85rem;
@@ -196,9 +197,9 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
     }
 
     .error-banner {
-      background: var(--status-danger-bg);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: var(--status-danger);
+      background: var(--color-error-bg);
+      border: 1px solid var(--color-error-border);
+      color: var(--color-error);
       padding: 0.6rem 0.8rem;
       border-radius: var(--radius-md);
       font-size: 0.85rem;
@@ -207,9 +208,9 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
     }
 
     .success-banner {
-      background: var(--status-success-bg);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: var(--status-success);
+      background: var(--color-success-bg);
+      border: 1px solid var(--color-success-border);
+      color: var(--color-success);
       padding: 0.6rem 0.8rem;
       border-radius: var(--radius-md);
       font-size: 0.85rem;

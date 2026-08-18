@@ -106,19 +106,20 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       max-width: 800px;
       padding: 0;
       position: relative;
-      background-color: var(--bg-secondary);
-      border: 1px solid var(--border-strong);
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
       overflow: hidden;
       border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
     }
 
     .modal-close-btn {
       position: absolute;
       top: 1rem;
       left: 1rem;
-      background: rgba(0, 0, 0, 0.6);
-      border: 1px solid var(--border-subtle);
-      color: #fff;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--color-border);
+      color: #ffffff;
       width: 32px;
       height: 32px;
       border-radius: 50%;
@@ -131,7 +132,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     }
 
     .modal-close-btn:hover {
-      background: var(--status-danger);
+      background: var(--color-error);
     }
 
     .modal-grid {
@@ -141,7 +142,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
 
     .modal-media {
       position: relative;
-      background-color: #0b1118;
+      background-color: var(--color-surface-hover);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -176,19 +177,19 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       gap: 0.5rem;
       font-size: 0.85rem;
       font-weight: 700;
-      color: var(--accent-gold);
+      color: var(--color-primary);
     }
 
     .part-number {
       font-family: var(--font-mono);
       font-size: 0.8rem;
-      color: var(--text-muted);
+      color: var(--color-text-muted);
     }
 
     .product-title {
       font-size: 1.4rem;
       font-weight: 800;
-      color: #fff;
+      color: var(--color-text);
       margin-top: 0.25rem;
       line-height: 1.3;
     }
@@ -196,17 +197,17 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .oem-tag {
       font-family: var(--font-mono);
       font-size: 0.75rem;
-      color: var(--accent-blue);
+      color: var(--color-secondary);
       margin-top: 0.25rem;
     }
 
     .oil-details-box {
       display: flex;
       gap: 1rem;
-      background: var(--bg-tertiary);
+      background: var(--color-surface-hover);
       padding: 0.6rem 1rem;
       border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--color-border);
     }
 
     .oil-spec-item {
@@ -216,11 +217,11 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     }
 
     .spec-lbl {
-      color: var(--text-muted);
+      color: var(--color-text-muted);
     }
 
     .spec-val {
-      color: var(--accent-blue);
+      color: var(--color-secondary);
       font-weight: 700;
     }
 
@@ -229,9 +230,9 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       align-items: center;
       justify-content: space-between;
       padding: 0.75rem 1rem;
-      background-color: var(--bg-tertiary);
+      background-color: var(--color-surface-hover);
       border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--color-border);
     }
 
     .stock-status {
@@ -240,22 +241,22 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     }
 
     .stock-status.in-stock {
-      color: var(--status-success);
+      color: var(--color-success);
     }
 
     .stock-status.out-stock {
-      color: var(--status-danger);
+      color: var(--color-error);
     }
 
     .section-heading {
       font-size: 0.85rem;
       font-weight: 800;
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
       margin-bottom: 0.35rem;
     }
 
     .description-text {
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
       font-size: 0.9rem;
       line-height: 1.5;
     }
@@ -267,12 +268,12 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     }
 
     .spec-pill {
-      background-color: var(--bg-tertiary);
-      border: 1px solid var(--border-subtle);
+      background-color: var(--color-surface-hover);
+      border: 1px solid var(--color-border);
       padding: 0.25rem 0.6rem;
       border-radius: var(--radius-sm);
       font-size: 0.8rem;
-      color: var(--text-primary);
+      color: var(--color-text);
     }
 
     .modal-actions {
@@ -286,15 +287,15 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .qty-selector {
       display: flex;
       align-items: center;
-      background-color: var(--bg-tertiary);
-      border: 1px solid var(--border-subtle);
+      background-color: var(--color-surface-hover);
+      border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
     }
 
     .qty-btn {
       background: transparent;
       border: none;
-      color: #fff;
+      color: var(--color-text);
       width: 36px;
       height: 40px;
       cursor: pointer;
@@ -311,6 +312,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       padding: 0 0.75rem;
       font-weight: 800;
       font-size: 0.95rem;
+      color: var(--color-text);
     }
 
     .add-cart-btn {
