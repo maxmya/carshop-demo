@@ -2,10 +2,6 @@
 
 ## Architectural Reference and Technical Documentation
 
-### Reference Pointer
-This project conforms strictly to the AI Agent Constitution defined in:
-`/home/maxmya/Documents/constitution/AMENDMENTS.md`
-
 ---
 
 ## 1. Executive Summary

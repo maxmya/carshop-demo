@@ -4,7 +4,6 @@
 # Automotive Spare Parts & Workshop Management System
 # Interactive Project Initialization & Production Deployment CLI
 #
-# Reference Pointer: /home/maxmya/Documents/constitution/AMENDMENTS.md
 # Author: Mahmoud Aref <mahmoud.3aaref@gmail.com>
 # ==============================================================================
 
