@@ -56,7 +56,7 @@ import { AuthService } from './core/services/auth.service';
       <footer class="app-footer" *ngIf="activeTab !== 'admin'">
         <div class="container footer-inner">
           <div class="footer-about">
-            <div class="footer-brand">[BUSINESS_NAME]</div>
+            <div class="footer-brand">مركز وقطع غيار السيارات</div>
             <p class="footer-desc">
               توفير قطع الغيار المعتمدة وزيوت المحركات وخدمات تسجيل الصيانة وتتبع العداد بنظام الدفع عند الاستلام كاش.
             </p>
@@ -76,9 +76,9 @@ import { AuthService } from './core/services/auth.service';
             <div class="footer-col">
               <h4>معلومات التواصل والدعم</h4>
               <ul>
-                <li><span>📍 [SHOP_ADDRESS]</span></li>
-                <li><span>📞 [PHONE_NUMBER]</span></li>
-                <li><span>💬 [WHATSAPP_NUMBER]</span></li>
+                <li><span>📍 القاهرة، جمهورية مصر العربية</span></li>
+                <li><span>📞 01000000000</span></li>
+                <li><span>💬 01000000000</span></li>
                 <li><span>💵 الدفع كاش عند استلام الشحنة</span></li>
               </ul>
             </div>
@@ -86,7 +86,7 @@ import { AuthService } from './core/services/auth.service';
         </div>
 
         <div class="footer-bottom container">
-          <span>&copy; 2026 [BUSINESS_NAME]. جميع الحقوق محفوظة.</span>
+          <span>&copy; 2026 مركز وقطع غيار السيارات. جميع الحقوق محفوظة.</span>
           <div class="footer-bottom-actions">
             <a (click)="activeTab = 'admin'" class="admin-discreet-link">دخول الإدارة</a>
             <span class="tech-tag">Spring Boot 3 + Angular 22 + PostgreSQL + Liquibase</span>
@@ -97,7 +97,7 @@ import { AuthService } from './core/services/auth.service';
       <!-- Admin Compact Footer -->
       <footer class="admin-portal-footer" *ngIf="activeTab === 'admin'">
         <div class="container admin-footer-inner">
-          <span class="admin-footer-text">لوحة إدارة المتجر &copy; 2026 [BUSINESS_NAME] — بيئة إدارة العمليات الداخلية</span>
+          <span class="admin-footer-text">لوحة إدارة المتجر &copy; 2026 مركز وقطع غيار السيارات — بيئة إدارة العمليات الداخلية</span>
           <a (click)="activeTab = 'catalog'" class="store-return-link">👁️ العودة لمعاينة المتجر العام</a>
         </div>
       </footer>
