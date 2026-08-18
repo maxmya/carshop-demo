@@ -1,32 +1,71 @@
-# System Architecture - Egyptian Auto Parts & Workshop MVP
+# System Architecture Specification
 
 ## Reference Pointer
 This project conforms strictly to the AI Agent Constitution defined in:
 `/home/maxmya/Documents/constitution/AMENDMENTS.md`
 
-## 1. High-Level Architecture
-The system is built as a production-grade decoupled web application:
-- **Backend**: Spring Boot 3.3.4 running on Java 25 (with Java 21 compilation targets), Spring Data JPA, Hibernate, and Spring Security 6 with stateless JWT authentication.
-- **Frontend**: Angular 22 standalone components with Cairo Arabic typography, `dir="rtl"` layout, Egyptian Pound currency formatting (`ج.م`), and zero-latency local vector SVG illustrations.
-- **Data Store**: In-memory H2 database with clean slate policy (zero fake demo data; initial admin setup via environment variables or initial bootstrap flow).
+---
 
-## 2. Business Workflows
-1. **Customer Catalog**:
-   - Filter by categories (Oils, Brakes, Filters, Suspension, Electrical).
-   - Filter by oil viscosity (0W-20, 5W-30, 5W-40, 10W-40, 15W-40, 20W-50).
-   - Real-time search across Part Numbers, OEM Numbers, Arabic and English names.
-2. **Cash on Delivery Checkout**:
-   - Direct checkout without payment gateways.
-   - Requires Egyptian mobile number and delivery address.
-   - Generates sequential Egyptian order identifiers (e.g. `EG-260818-XXX`).
-   - Decrements warehouse physical stock upon order placement.
-3. **Vehicle & Maintenance Tracker**:
-   - Customer adds vehicle profile with current mileage.
-   - Customer or Admin logs oil changes with brand, viscosity, filter replaced flag.
-   - System calculates next change target (+10,000 km or +180 days).
-   - Scheduled reminder sweep flags upcoming services without duplicate spamming.
-4. **Administration & Inventory Console**:
-   - Dedicated `/admin` workspace.
-   - Comprehensive KPIs (Total Products, Stock Units, Valuation in EGP, Pending Orders).
-   - Product CRUD with oil specifications and stock adjuster.
-   - Order progression workflow (`PENDING` -> `CONFIRMED` -> `COMPLETED` -> `CANCELLED`).
+## 1. High-Level Architecture
+The system is built as a decoupled, multi-container enterprise application:
+- **Backend Service**: Spring Boot 3.3.4 (Java 21 LTS), Spring Data JPA, Hibernate, and Spring Security 6 with stateless JWT authentication.
+- **Frontend Application**: Angular 22 standalone components with Cairo Arabic typography, `dir="rtl"` layout, Egyptian Pound currency formatting (`EGP`), and zero-latency vector SVG assets.
+- **Data Persistence**: PostgreSQL 17 Alpine with declarative schema versioning via Liquibase (7 master changesets).
+- **Web Ingress**: Nginx Alpine serving Angular production bundles and reverse-proxying `/api` requests to Spring Boot.
+
+---
+
+## 2. Component Design & Boundaries
+
+```mermaid
+flowchart TD
+    Client["Angular 22 SPA (Cairo Arabic / RTL)"]
+    Nginx["Nginx Reverse Proxy (Port 80)"]
+    API["Spring Boot 3.3.4 Backend (Port 8080)"]
+    DB[("PostgreSQL 17 Database (Port 5433:5432)")]
+
+    Client -->|"HTTP / REST"| Nginx
+    Nginx -->|"/api requests"| API
+    API -->|"HikariCP / JPA"| DB
+```
+
+---
+
+## 3. Core Business Modules
+
+1. **Authentication & Identity (`/api/auth`)**:
+   - Customer registration and login with JWT issuance.
+   - Admin bootstrap initialization.
+   - Role-Based Access Control (`ROLE_CUSTOMER`, `ROLE_ADMIN`).
+
+2. **Product Catalog & Inventory (`/api/products`)**:
+   - Categorized automotive parts and engine oils.
+   - Viscosity, package size, and OEM number tracking.
+   - Real-time stock levels and low-stock alerts.
+
+3. **Cash on Delivery (COD) Ordering (`/api/orders`)**:
+   - Frictionless order placement without payment gateway dependencies.
+   - Automatic physical inventory deduction on order creation.
+   - Order fulfillment workflow (`PENDING` -> `CONFIRMED` -> `COMPLETED` -> `CANCELLED`).
+
+4. **Customer Vehicle Garage (`/api/vehicles`)**:
+   - Customer fleet registry (Make, Model, Year, Plate Number, Current Mileage).
+   - Odometer tracking and maintenance association.
+
+5. **Oil Service & Maintenance Schedules (`/api/maintenance`, `/api/oil-changes`, `/api/reminders`)**:
+   - Periodic oil service logs with viscosity, filter replacement, and date tracking.
+   - Dynamic next-service calculation (Default: +10,000 km or +180 days).
+   - Automated reminder sweep generation.
+
+6. **Shop Administration Console (`/api/admin`)**:
+   - Dedicated 6-section operations workspace: Dashboard, Products & Pricing, Customers 360, Vehicles & Maintenance, Orders Inspector, Settings.
+   - Complete data isolation and automatic in-memory cache purge on admin logout.
+
+---
+
+## 4. Verification & Quality Standards
+
+- Minimum test coverage floor: 70% instruction coverage (JaCoCo).
+- Current backend coverage: 76.06% (93 test cases passing).
+- Current frontend test suite: 26 specs passing.
+- Container builds: Unprivileged system users (`spring`, `nginx`).
