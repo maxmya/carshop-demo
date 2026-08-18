@@ -247,6 +247,18 @@ import { Vehicle, VehicleRequest } from '../../core/models/vehicle.model';
       margin-top: 0.5rem;
     }
 
+    .modal-dialog {
+      background: var(--color-surface);
+      background-color: #131d27;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      width: 100%;
+      max-width: 520px;
+      box-sizing: border-box;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
+    }
+
     .modal-title {
       font-size: 1.25rem;
       font-weight: 800;
