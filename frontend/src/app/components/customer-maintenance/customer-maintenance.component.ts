@@ -216,7 +216,7 @@ import {
 
             <div class="form-group">
               <label class="form-label">ملاحظات إضافية (اختياري)</label>
-              <input type="text" class="form-control" [(ngModel)]="oilNotes" name="oilNotes" placeholder="مثال: تم التغيير في ورشة الأهرام" />
+              <input type="text" class="form-control" [(ngModel)]="oilNotes" name="oilNotes" placeholder="مثال: تم التغيير ومطابقة اللزوجة" />
             </div>
 
             <div class="modal-error" *ngIf="formError">{{ formError }}</div>

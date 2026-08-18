@@ -13,7 +13,7 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
         <button class="modal-close-btn" (click)="close()">✕</button>
 
         <div class="auth-header">
-          <div class="brand-badge">الأهرام لقطع الغيار</div>
+          <div class="brand-badge">[BUSINESS_NAME]</div>
           <h2>{{ getModalTitle() }}</h2>
           <p class="auth-sub">{{ getModalSubtitle() }}</p>
         </div>
