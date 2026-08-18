@@ -48,6 +48,7 @@ import { AuthService } from './core/services/auth.service';
       <app-auth-modal
         *ngIf="showAuthModal"
         (closeDialog)="showAuthModal = false"
+        (loginSuccess)="onAuthSuccess()"
       ></app-auth-modal>
 
       <!-- Clean Neutral Footer with Placeholders -->
@@ -221,5 +222,11 @@ export class AppComponent {
 
   onViewChange(tab: 'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin'): void {
     this.activeTab = tab;
+  }
+
+  onAuthSuccess(): void {
+    if (this.authService.isAdmin()) {
+      this.activeTab = 'admin';
+    }
   }
 }

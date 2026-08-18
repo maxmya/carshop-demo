@@ -225,6 +225,7 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
 })
 export class AuthModalComponent implements OnInit {
   @Output() closeDialog = new EventEmitter<void>();
+  @Output() loginSuccess = new EventEmitter<void>();
 
   authService = inject(AuthService);
 
@@ -322,6 +323,7 @@ export class AuthModalComponent implements OnInit {
       this.authService.login(this.loginData).subscribe({
         next: () => {
           this.loading = false;
+          this.loginSuccess.emit();
           this.close();
         },
         error: err => {
