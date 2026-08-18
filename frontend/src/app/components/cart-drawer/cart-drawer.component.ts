@@ -183,8 +183,8 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       left: 0;
       width: 100vw;
       height: 100vh;
-      background-color: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(4px);
+      background-color: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
       z-index: 1100;
       display: flex;
       justify-content: flex-start;
@@ -194,17 +194,17 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       width: 440px;
       max-width: 100vw;
       height: 100%;
-      background-color: var(--bg-secondary);
-      border-right: 1px solid var(--border-subtle);
+      background-color: var(--color-surface);
+      border-right: 1px solid var(--color-border);
       display: flex;
       flex-direction: column;
-      box-shadow: var(--shadow-lg);
+      box-shadow: var(--shadow-modal);
       position: relative;
     }
 
     .drawer-header {
       padding: 1.25rem;
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--color-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -219,11 +219,11 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .header-title h3 {
       font-size: 1.1rem;
       font-weight: 800;
-      color: #fff;
+      color: var(--color-text);
     }
 
     .count-pill {
-      color: var(--accent-gold);
+      color: var(--color-primary);
       font-weight: 700;
       font-size: 0.85rem;
     }
@@ -231,7 +231,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .close-btn {
       background: transparent;
       border: none;
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
       font-size: 1.1rem;
       cursor: pointer;
       padding: 4px;
@@ -265,8 +265,8 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .cart-item-card {
       display: flex;
       gap: 0.75rem;
-      background-color: var(--bg-tertiary);
-      border: 1px solid var(--border-subtle);
+      background-color: var(--color-surface-hover);
+      border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
       padding: 0.75rem;
     }
@@ -276,7 +276,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       height: 70px;
       object-fit: cover;
       border-radius: var(--radius-sm);
-      background-color: #0b1118;
+      background-color: var(--color-surface);
     }
 
     .item-details {
@@ -288,13 +288,13 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .item-brand {
       font-size: 0.7rem;
       font-weight: 700;
-      color: var(--accent-gold);
+      color: var(--color-primary);
     }
 
     .item-title {
       font-size: 0.85rem;
       font-weight: 700;
-      color: #fff;
+      color: var(--color-text);
       margin: 2px 0 4px;
     }
 
@@ -308,15 +308,15 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .qty-pill {
       display: flex;
       align-items: center;
-      background-color: var(--bg-secondary);
-      border: 1px solid var(--border-subtle);
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
       border-radius: var(--radius-sm);
     }
 
     .qty-btn {
       background: transparent;
       border: none;
-      color: #fff;
+      color: var(--color-text);
       width: 24px;
       height: 24px;
       cursor: pointer;
@@ -327,12 +327,13 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       font-size: 0.8rem;
       font-weight: 800;
       padding: 0 6px;
+      color: var(--color-text);
     }
 
     .remove-btn {
       background: transparent;
       border: none;
-      color: var(--status-danger);
+      color: var(--color-error);
       font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
@@ -354,21 +355,21 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .checkout-header h4 {
       font-size: 0.95rem;
       font-weight: 800;
-      color: var(--accent-gold);
+      color: var(--color-primary);
     }
 
     .btn-link {
       background: transparent;
       border: none;
-      color: var(--accent-blue);
+      color: var(--color-secondary);
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .checkout-error {
-      background: var(--status-danger-bg);
-      color: var(--status-danger);
+      background: var(--color-error-bg);
+      color: var(--color-error);
       padding: 0.5rem 0.75rem;
       border-radius: var(--radius-md);
       font-size: 0.8rem;
@@ -388,9 +389,9 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       width: 54px;
       height: 54px;
       border-radius: 50%;
-      background: var(--status-success-bg);
-      color: var(--status-success);
-      border: 2px solid var(--status-success);
+      background: var(--color-success-bg);
+      color: var(--color-success);
+      border: 2px solid var(--color-success);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -400,13 +401,13 @@ import { ImageHelper } from '../../core/utils/image-fallback';
 
     .order-num-text {
       font-size: 1rem;
-      color: #fff;
+      color: var(--color-text);
     }
 
     .cod-badge {
-      background: var(--accent-gold-subtle);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: var(--accent-gold);
+      background: var(--color-primary-subtle);
+      border: 1px solid var(--color-border);
+      color: var(--color-primary);
       padding: 0.35rem 0.75rem;
       border-radius: var(--radius-md);
       font-size: 0.85rem;
@@ -416,8 +417,8 @@ import { ImageHelper } from '../../core/utils/image-fallback';
 
     .order-summary-box {
       width: 100%;
-      background: var(--bg-tertiary);
-      border: 1px solid var(--border-subtle);
+      background: var(--color-surface-hover);
+      border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
       padding: 0.85rem;
       display: flex;
@@ -430,19 +431,19 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .summary-line {
       display: flex;
       justify-content: space-between;
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
     }
 
     .summary-line.total-line {
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--color-border);
       padding-top: 0.5rem;
       font-weight: 800;
-      color: #fff;
+      color: var(--color-text);
     }
 
     .dispatch-note {
       font-size: 0.8rem;
-      color: var(--text-muted);
+      color: var(--color-text-muted);
       line-height: 1.5;
     }
 

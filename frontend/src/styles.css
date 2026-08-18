@@ -1,39 +1,53 @@
 /* ==========================================================================
-   Centralized Design System & Theme Configuration
-   Arabic-First Automotive Commerce & Workshop System
+   Centralized Theme & Design System (Arabic-First Commercial E-Commerce)
+   Clean, Trustworthy, Light-Mode Oriented Architecture
    ========================================================================== */
 
 :root {
-  /* Core Theme Color Palette (Easily Customizable) */
-  --color-primary: #d97706;
-  --color-primary-hover: #b45309;
-  --color-primary-subtle: rgba(217, 119, 6, 0.12);
+  /* Primary Brand Palette (Corporate Trustworthy Navy & Slate) */
+  --color-primary: #1e40af;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-subtle: #eff6ff;
 
-  --color-secondary: #0284c7;
-  --color-secondary-hover: #0369a1;
-  --color-secondary-subtle: rgba(2, 132, 199, 0.12);
+  --color-secondary: #0f766e;
+  --color-secondary-hover: #115e59;
+  --color-secondary-subtle: #f0fdfa;
 
-  --color-bg: #0b1118;
-  --color-surface: #131d27;
-  --color-surface-hover: #1c2a38;
-  --color-surface-elevated: #182432;
+  /* Default Clean Light Mode Surfaces */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f1f5f9;
+  --color-surface-alt: #f8fafc;
+  --color-surface-elevated: #ffffff;
 
-  --color-text: #f8fafc;
-  --color-text-secondary: #cbd5e1;
-  --color-text-muted: #94a3b8;
+  /* High Contrast Typography */
+  --color-text: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #64748b;
 
-  --color-border: #243546;
-  --color-border-subtle: #192736;
-  --color-border-strong: #374d63;
+  /* Subtle Clean Borders */
+  --color-border: #e2e8f0;
+  --color-border-subtle: #f1f5f9;
+  --color-border-strong: #cbd5e1;
 
-  --color-success: #10b981;
-  --color-success-bg: rgba(16, 185, 129, 0.12);
-  --color-warning: #f59e0b;
-  --color-warning-bg: rgba(245, 158, 11, 0.12);
-  --color-error: #ef4444;
-  --color-error-bg: rgba(239, 68, 68, 0.12);
+  /* Semantic Feedback Tokens */
+  --color-success: #16a34a;
+  --color-success-bg: #f0fdf4;
+  --color-success-border: #bbf7d0;
 
-  /* Legacy & Semantic Aliases for Cross-Component Safety */
+  --color-warning: #d97706;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
+
+  --color-error: #dc2626;
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fecaca;
+
+  --color-info: #0284c7;
+  --color-info-bg: #f0f9ff;
+  --color-info-border: #bae6fd;
+
+  /* Cross-Component Semantic Aliases */
   --bg-primary: var(--color-bg);
   --bg-secondary: var(--color-surface);
   --bg-tertiary: var(--color-surface-hover);
@@ -64,7 +78,7 @@
   --status-danger-bg: var(--color-error-bg);
 
   /* Typography */
-  --font-main: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-main: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
   /* Sizing & Radii */
@@ -74,17 +88,18 @@
   --radius-lg: 10px;
   --radius-full: 9999px;
 
-  /* Elevation */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  /* Restrained Ambient Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --shadow-modal: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
 
   /* Transitions */
   --transition-fast: 150ms ease-in-out;
   --transition-normal: 250ms ease-in-out;
 }
 
-/* Base Reset & RTL Typography */
+/* Base Reset & Typography */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -121,34 +136,37 @@ button, input, select, textarea {
 /* Layout Utilities */
 .container {
   width: 100%;
-  max-width: 1240px;
+  max-width: 1200px;
   margin-left: auto;
   margin-right: auto;
   padding-left: 1.25rem;
   padding-right: 1.25rem;
 }
 
-/* Card Component */
+/* Card Component (Clean White Surface) */
 .card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 1.25rem;
-  transition: border-color var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .card:hover {
   border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
 }
 
-/* Button Components */
+/* Standard Button Component */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   font-weight: 700;
-  padding: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+  padding: 0.55rem 1.15rem;
   border-radius: var(--radius-base);
   border: 1px solid transparent;
   cursor: pointer;
@@ -158,7 +176,7 @@ button, input, select, textarea {
 
 .btn-primary {
   background-color: var(--color-primary);
-  color: #000;
+  color: #ffffff;
   border-color: var(--color-primary);
 }
 
@@ -168,35 +186,36 @@ button, input, select, textarea {
 }
 
 .btn-secondary {
-  background-color: var(--color-surface-hover);
-  color: var(--color-text);
-  border-color: var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-strong);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: var(--color-border);
+  background-color: var(--color-surface-hover);
+  color: var(--color-text);
   border-color: var(--color-border-strong);
 }
 
 .btn-danger {
   background-color: var(--color-error-bg);
   color: var(--color-error);
-  border-color: rgba(239, 68, 68, 0.4);
+  border-color: var(--color-error-border);
 }
 
 .btn-danger:hover:not(:disabled) {
   background-color: var(--color-error);
-  color: #fff;
+  color: #ffffff;
 }
 
 .btn-sm {
   padding: 0.35rem 0.75rem;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 .btn-lg {
-  padding: 0.85rem 1.5rem;
-  font-size: 1.05rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
 }
 
 .btn:disabled {
@@ -220,17 +239,19 @@ button, input, select, textarea {
 
 .form-control {
   width: 100%;
-  background-color: var(--color-bg);
+  background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   color: var(--color-text);
-  padding: 0.65rem 0.85rem;
+  padding: 0.6rem 0.85rem;
   border-radius: var(--radius-base);
   outline: none;
-  transition: border-color var(--transition-fast);
+  font-size: 0.9rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .form-control:focus {
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
 }
 
 .form-control::placeholder {
@@ -241,34 +262,40 @@ button, input, select, textarea {
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.6rem;
+  padding: 0.2rem 0.55rem;
   border-radius: var(--radius-sm);
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .badge-gold {
   background-color: var(--color-primary-subtle);
   color: var(--color-primary);
-  border: 1px solid rgba(217, 119, 6, 0.3);
+  border: 1px solid rgba(30, 64, 175, 0.2);
 }
 
 .badge-blue {
   background-color: var(--color-secondary-subtle);
   color: var(--color-secondary);
-  border: 1px solid rgba(2, 132, 199, 0.3);
+  border: 1px solid rgba(15, 118, 110, 0.2);
 }
 
 .badge-success {
   background-color: var(--color-success-bg);
   color: var(--color-success);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  border: 1px solid var(--color-success-border);
 }
 
 .badge-danger {
   background-color: var(--color-error-bg);
   color: var(--color-error);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  border: 1px solid var(--color-error-border);
+}
+
+.badge-secondary {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
 }
 
 /* Price Formatting in EGP */
@@ -288,17 +315,17 @@ button, input, select, textarea {
   font-weight: 700;
 }
 
-/* Solid Opaque Modals & Backdrops */
+/* Solid Opaque Modals & Backdrops in Light Theme */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(5, 8, 12, 0.85) !important;
-  backdrop-filter: blur(4px);
+  background-color: rgba(15, 23, 42, 0.5) !important;
+  backdrop-filter: blur(2px);
   z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: 1.5rem;
 }
 
 .modal-content,
@@ -306,10 +333,10 @@ button, input, select, textarea {
 .modal-dialog,
 .product-modal,
 .drawer-content {
-  background-color: #131d27 !important;
-  background: #131d27 !important;
-  border: 1px solid var(--color-border-strong) !important;
+  background-color: var(--color-surface) !important;
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
   border-radius: var(--radius-lg);
   color: var(--color-text);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.8), 0 10px 10px -5px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow-modal);
 }

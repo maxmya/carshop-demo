@@ -202,19 +202,19 @@ import { Vehicle, VehicleRequest } from '../../core/models/vehicle.model';
     .vehicle-title {
       font-size: 1.3rem;
       font-weight: 800;
-      color: #fff;
+      color: var(--color-text);
     }
 
     .nickname-tag {
       font-size: 0.8rem;
-      color: var(--accent-blue);
+      color: var(--color-secondary);
     }
 
     .vehicle-details-box {
-      background: var(--bg-tertiary);
+      background: var(--color-surface-hover);
       padding: 0.75rem;
       border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--color-border);
       display: flex;
       flex-direction: column;
       gap: 0.4rem;
@@ -227,18 +227,18 @@ import { Vehicle, VehicleRequest } from '../../core/models/vehicle.model';
     }
 
     .detail-label {
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
     }
 
     .mileage-val {
-      color: var(--accent-gold);
+      color: var(--color-primary);
       font-weight: 800;
       font-family: var(--font-mono);
     }
 
     .plate-val {
       font-weight: 700;
-      color: #fff;
+      color: var(--color-text);
     }
 
     .vehicle-card-actions {
@@ -249,20 +249,19 @@ import { Vehicle, VehicleRequest } from '../../core/models/vehicle.model';
 
     .modal-dialog {
       background: var(--color-surface);
-      background-color: #131d27;
-      border: 1px solid var(--color-border-strong);
+      border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
       padding: 2rem;
       width: 100%;
       max-width: 520px;
       box-sizing: border-box;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
+      box-shadow: var(--shadow-modal);
     }
 
     .modal-title {
       font-size: 1.25rem;
       font-weight: 800;
-      color: #fff;
+      color: var(--color-text);
       margin-bottom: 1.25rem;
     }
 

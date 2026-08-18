@@ -399,9 +399,9 @@ import {
     }
 
     .cat-tab.active {
-      background-color: var(--accent-gold);
-      color: #000;
-      border-color: var(--accent-gold);
+      background-color: var(--color-primary);
+      color: #ffffff;
+      border-color: var(--color-primary);
     }
 
     .empty-state {
@@ -436,9 +436,9 @@ import {
     }
 
     .oil-badge, .service-badge {
-      background: var(--accent-gold-subtle);
-      color: var(--accent-gold);
-      border: 1px solid rgba(245, 158, 11, 0.3);
+      background: var(--color-primary-subtle);
+      color: var(--color-primary);
+      border: 1px solid rgba(30, 64, 175, 0.2);
       padding: 0.2rem 0.6rem;
       border-radius: var(--radius-sm);
       font-size: 0.8rem;
@@ -446,18 +446,18 @@ import {
     }
 
     .service-badge {
-      background: var(--accent-blue-subtle);
-      color: var(--accent-blue);
-      border-color: rgba(56, 189, 248, 0.3);
+      background: var(--color-secondary-subtle);
+      color: var(--color-secondary);
+      border-color: rgba(15, 118, 110, 0.2);
     }
 
     .record-date {
-      color: var(--text-muted);
+      color: var(--color-text-muted);
       font-size: 0.85rem;
     }
 
     .record-stats {
-      background: var(--bg-tertiary);
+      background: var(--color-surface-hover);
       padding: 0.75rem;
       border-radius: var(--radius-md);
       display: flex;
@@ -473,33 +473,33 @@ import {
 
     .stat-lbl {
       font-size: 0.75rem;
-      color: var(--text-muted);
+      color: var(--color-text-muted);
     }
 
     .stat-val {
       font-size: 0.95rem;
       font-weight: 800;
-      color: #fff;
+      color: var(--color-text);
     }
 
     .target-val {
-      color: var(--accent-gold);
+      color: var(--color-primary);
     }
 
     .stat-sub {
       font-size: 0.7rem;
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
     }
 
     .filter-replaced-tag {
       font-size: 0.8rem;
-      color: var(--status-success);
+      color: var(--color-success);
       font-weight: 700;
     }
 
     .record-notes {
       font-size: 0.85rem;
-      color: var(--text-secondary);
+      color: var(--color-text-secondary);
       line-height: 1.4;
     }
 
@@ -522,19 +522,18 @@ import {
       gap: 0.5rem;
       cursor: pointer;
       font-weight: 700;
-      color: var(--text-primary);
+      color: var(--color-text);
     }
 
     .modal-dialog {
       background: var(--color-surface);
-      background-color: #131d27;
-      border: 1px solid var(--color-border-strong);
+      border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
       padding: 2rem;
       width: 100%;
       max-width: 520px;
       box-sizing: border-box;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
+      box-shadow: var(--shadow-modal);
     }
 
     .modal-buttons {
