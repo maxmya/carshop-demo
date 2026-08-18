@@ -14,7 +14,7 @@ import { AuthService } from '../../core/services/auth.service';
         <div class="nav-brand" (click)="selectTab(currentTab === 'admin' ? 'admin' : 'catalog')">
           <div class="brand-badge">[LOGO]</div>
           <div class="brand-text">
-            <span class="brand-title">[BUSINESS_NAME]</span>
+            <span class="brand-title">مركز وقطع غيار السيارات</span>
             <span class="brand-sub" *ngIf="currentTab !== 'admin'">قطع غيار وزيوت وصيانة سيارات</span>
             <span class="brand-sub admin-sub-badge" *ngIf="currentTab === 'admin'">لوحة تحكم وإدارة المتجر</span>
           </div>
