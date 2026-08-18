@@ -8,7 +8,8 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      # Mapped to host port 5433 to prevent collision with local host PostgreSQL on 5432
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -37,7 +38,7 @@ services:
       JWT_SECRET: 9a3f78b2c45d6e1f8a9b0c2d4e6f8a1b3c5d7e9f0a2b4c6d8e0f2a4b6c8d0e2f
       APP_ADMIN_USERNAME: ${APP_ADMIN_USERNAME:-}
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
-      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-admin@workshop.local}
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-admin@shop.local}
       APP_ADMIN_FULLNAME: ${APP_ADMIN_FULLNAME:-Shop Administrator}
     ports:
       - "8080:8080"
@@ -54,7 +55,6 @@ services:
       - backend
     ports:
       - "4200:80"
-      - "80:80"
     networks:
       - carshop_network
 
