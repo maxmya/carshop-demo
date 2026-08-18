@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Product } from '../../core/models/product.model';
 import { CartService } from '../../core/services/cart.service';
+import { ImageHelper } from '../../core/utils/image-fallback';
 
 @Component({
   selector: 'app-product-detail-modal',
@@ -16,7 +17,12 @@ import { CartService } from '../../core/services/cart.service';
         <div class="modal-grid" *ngIf="product">
           <!-- Image Section -->
           <div class="modal-media">
-            <img [src]="product.imageUrl || defaultImage" [alt]="product.name" class="product-img" />
+            <img
+              [src]="getImageUrl(product)"
+              [alt]="product.name"
+              class="product-img"
+              (error)="onImageError($event, product)"
+            />
             <div class="product-badges">
               <span class="badge badge-blue" *ngIf="product.categoryName">{{ product.categoryName }}</span>
               <span class="badge badge-amber" *ngIf="product.featured">Featured Spec</span>
@@ -325,8 +331,6 @@ export class ProductDetailModalComponent {
   cartService = inject(CartService);
   quantity = 1;
 
-  defaultImage = 'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=800&q=80';
-
   close(): void {
     this.closeDialog.emit();
   }
@@ -353,5 +357,19 @@ export class ProductDetailModalComponent {
   parseSpecs(specifications: string): string[] {
     if (!specifications) return [];
     return specifications.split('|').map(s => s.trim()).filter(s => s.length > 0);
+  }
+
+  getImageUrl(product: Product): string {
+    if (product.imageUrl && product.imageUrl.startsWith('data:image')) {
+      return product.imageUrl;
+    }
+    return product.imageUrl || ImageHelper.getFallbackImage(product.sku, product.categoryName);
+  }
+
+  onImageError(event: Event, product: Product): void {
+    const target = event.target as HTMLImageElement;
+    if (target) {
+      target.src = ImageHelper.getFallbackImage(product.sku, product.categoryName);
+    }
   }
 }

@@ -1,10 +1,11 @@
-import { Component, EventEmitter, OnInit, Output, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product.service';
 import { CartService } from '../../core/services/cart.service';
 import { Category, Product } from '../../core/models/product.model';
 import { ProductDetailModalComponent } from '../product-detail-modal/product-detail-modal.component';
+import { ImageHelper } from '../../core/utils/image-fallback';
 
 @Component({
   selector: 'app-customer-catalog',
@@ -35,7 +36,7 @@ import { ProductDetailModalComponent } from '../product-detail-modal/product-det
                 (input)="onSearchChange()"
                 placeholder="Search by vehicle model, brand (Porsche, BMW, Brembo), or part SKU..."
               />
-              <button class="btn btn-primary" (click)="loadProducts()">Search</button>
+              <button class="btn btn-primary" (click)="applyFilters()">Filter</button>
             </div>
           </div>
         </div>
@@ -82,12 +83,6 @@ import { ProductDetailModalComponent } from '../product-detail-modal/product-det
           </div>
         </div>
 
-        <!-- Loading State -->
-        <div class="loading-state" *ngIf="loading">
-          <div class="spinner"></div>
-          <p>Loading catalog inventory...</p>
-        </div>
-
         <!-- Empty State -->
         <div class="empty-state" *ngIf="!loading && filteredProducts.length === 0">
           <div class="empty-emoji">🔍</div>
@@ -97,10 +92,16 @@ import { ProductDetailModalComponent } from '../product-detail-modal/product-det
         </div>
 
         <!-- Product Cards Grid -->
-        <div class="product-grid" *ngIf="!loading && filteredProducts.length > 0">
+        <div class="product-grid" *ngIf="filteredProducts.length > 0">
           <div class="card product-card" *ngFor="let product of filteredProducts">
             <div class="card-media" (click)="viewProduct(product)">
-              <img [src]="product.imageUrl || defaultImage" [alt]="product.name" class="product-img" />
+              <img
+                [src]="getImageUrl(product)"
+                [alt]="product.name"
+                class="product-img"
+                (error)="onImageError($event, product)"
+                loading="eager"
+              />
               <div class="card-badges">
                 <span class="badge badge-blue" *ngIf="product.categoryName">{{ product.categoryName }}</span>
                 <span class="badge badge-amber" *ngIf="product.featured">Featured</span>
@@ -347,6 +348,7 @@ import { ProductDetailModalComponent } from '../product-detail-modal/product-det
       height: 100%;
       object-fit: cover;
       transition: transform 0.4s ease;
+      display: block;
     }
 
     .product-card:hover .product-img {
@@ -468,26 +470,13 @@ import { ProductDetailModalComponent } from '../product-detail-modal/product-det
     }
 
     /* States */
-    .loading-state, .empty-state {
+    .empty-state {
       text-align: center;
       padding: var(--space-2xl) 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: var(--space-md);
-    }
-
-    .spinner {
-      width: 36px;
-      height: 36px;
-      border: 3px solid var(--border-subtle);
-      border-top-color: var(--accent-cyan);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
     }
 
     .empty-emoji {
@@ -498,6 +487,7 @@ import { ProductDetailModalComponent } from '../product-detail-modal/product-det
 export class CustomerCatalogComponent implements OnInit {
   productService = inject(ProductService);
   cartService = inject(CartService);
+  cdr = inject(ChangeDetectorRef);
 
   products: Product[] = [];
   categories: Category[] = [];
@@ -509,7 +499,6 @@ export class CustomerCatalogComponent implements OnInit {
   loading = false;
 
   selectedProduct: Product | null = null;
-  defaultImage = 'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=800&q=80';
 
   ngOnInit(): void {
     this.loadCategories();
@@ -519,19 +508,10 @@ export class CustomerCatalogComponent implements OnInit {
   loadCategories(): void {
     this.productService.getCategories().subscribe({
       next: res => {
-        if (res.success && res.data) {
+        if (res.data) {
           this.categories = res.data;
+          this.cdr.markForCheck();
         }
-      },
-      error: () => {
-        // Fallback categories if backend cold start
-        this.categories = [
-          { id: 1, name: 'Vehicles' },
-          { id: 2, name: 'Performance Parts' },
-          { id: 3, name: 'Wheels & Tires' },
-          { id: 4, name: 'Interior & Electronics' },
-          { id: 5, name: 'Maintenance & Fluids' }
-        ];
       }
     });
   }
@@ -541,13 +521,15 @@ export class CustomerCatalogComponent implements OnInit {
     this.productService.getAllProducts().subscribe({
       next: res => {
         this.loading = false;
-        if (res.success && res.data) {
+        if (res.data) {
           this.products = res.data;
           this.applyFilters();
+          this.cdr.markForCheck();
         }
       },
       error: () => {
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -609,6 +591,20 @@ export class CustomerCatalogComponent implements OnInit {
 
   addToCart(product: Product): void {
     this.cartService.addToCart(product, 1);
+  }
+
+  getImageUrl(product: Product): string {
+    if (product.imageUrl && product.imageUrl.startsWith('data:image')) {
+      return product.imageUrl;
+    }
+    return product.imageUrl || ImageHelper.getFallbackImage(product.sku, product.categoryName);
+  }
+
+  onImageError(event: Event, product: Product): void {
+    const target = event.target as HTMLImageElement;
+    if (target) {
+      target.src = ImageHelper.getFallbackImage(product.sku, product.categoryName);
+    }
   }
 
   getFirstSpec(specs: string): string {

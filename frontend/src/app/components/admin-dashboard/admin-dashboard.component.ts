@@ -1,9 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product.service';
 import { AuthService } from '../../core/services/auth.service';
 import { Category, Product, ProductRequest } from '../../core/models/product.model';
+import { ImageHelper } from '../../core/utils/image-fallback';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -104,7 +105,12 @@ import { Category, Product, ProductRequest } from '../../core/models/product.mod
               <tr *ngFor="let prod of filteredProducts">
                 <!-- Product & Image -->
                 <td class="product-cell">
-                  <img [src]="prod.imageUrl || defaultImage" [alt]="prod.name" class="table-thumb" />
+                  <img
+                    [src]="getImageUrl(prod)"
+                    [alt]="prod.name"
+                    class="table-thumb"
+                    (error)="onImageError($event, prod)"
+                  />
                   <div class="product-names">
                     <span class="table-brand">{{ prod.brand }} {{ prod.modelYear ? '(' + prod.modelYear + ')' : '' }}</span>
                     <strong class="table-prod-name">{{ prod.name }}</strong>
@@ -203,7 +209,7 @@ import { Category, Product, ProductRequest } from '../../core/models/product.mod
 
             <div class="form-group">
               <label class="form-label">Image URL</label>
-              <input type="url" class="form-input" [(ngModel)]="formData.imageUrl" name="imageUrl" placeholder="https://images.unsplash.com/photo-..." />
+              <input type="url" class="form-input" [(ngModel)]="formData.imageUrl" name="imageUrl" placeholder="https://..." />
             </div>
 
             <div class="form-group">
@@ -596,6 +602,7 @@ import { Category, Product, ProductRequest } from '../../core/models/product.mod
 export class AdminDashboardComponent implements OnInit {
   productService = inject(ProductService);
   authService = inject(AuthService);
+  cdr = inject(ChangeDetectorRef);
 
   products: Product[] = [];
   categories: Category[] = [];
@@ -614,7 +621,6 @@ export class AdminDashboardComponent implements OnInit {
   alertType: 'success' | 'error' = 'success';
 
   productToDelete: Product | null = null;
-  defaultImage = 'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=800&q=80';
 
   formData: ProductRequest = this.getEmptyForm();
   newCategory = { name: '', description: '' };
@@ -627,8 +633,9 @@ export class AdminDashboardComponent implements OnInit {
   loadCategories(): void {
     this.productService.getCategories().subscribe({
       next: res => {
-        if (res.success && res.data) {
+        if (res.data) {
           this.categories = res.data;
+          this.cdr.markForCheck();
         }
       }
     });
@@ -637,9 +644,10 @@ export class AdminDashboardComponent implements OnInit {
   loadProducts(): void {
     this.productService.getAllProducts().subscribe({
       next: res => {
-        if (res.success && res.data) {
+        if (res.data) {
           this.products = res.data;
           this.applyFilter();
+          this.cdr.markForCheck();
         }
       }
     });
@@ -720,10 +728,11 @@ export class AdminDashboardComponent implements OnInit {
 
     this.productService.createCategory(this.newCategory).subscribe({
       next: res => {
-        if (res.success && res.data) {
+        if (res.data) {
           this.categories.push(res.data);
           this.showAlert(`Category "${res.data.name}" created successfully!`, 'success');
           this.closeCategoryModal();
+          this.cdr.markForCheck();
         }
       },
       error: err => {
@@ -771,6 +780,7 @@ export class AdminDashboardComponent implements OnInit {
     this.productService.updateStock(product.id, newQty).subscribe({
       next: res => {
         product.stockQuantity = res.data.stockQuantity;
+        this.cdr.markForCheck();
       },
       error: err => {
         this.showAlert(err.error?.message || 'Failed to update stock', 'error');
@@ -805,7 +815,22 @@ export class AdminDashboardComponent implements OnInit {
     this.alertType = type;
     setTimeout(() => {
       this.alertMessage = '';
+      this.cdr.markForCheck();
     }, 4000);
+  }
+
+  getImageUrl(product: Product): string {
+    if (product.imageUrl && product.imageUrl.startsWith('data:image')) {
+      return product.imageUrl;
+    }
+    return product.imageUrl || ImageHelper.getFallbackImage(product.sku, product.categoryName);
+  }
+
+  onImageError(event: Event, product: Product): void {
+    const target = event.target as HTMLImageElement;
+    if (target) {
+      target.src = ImageHelper.getFallbackImage(product.sku, product.categoryName);
+    }
   }
 
   private getEmptyForm(): ProductRequest {

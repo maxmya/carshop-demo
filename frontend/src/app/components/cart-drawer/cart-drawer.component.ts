@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CartService } from '../../core/services/cart.service';
+import { CartItem } from '../../core/models/cart.model';
+import { ImageHelper } from '../../core/utils/image-fallback';
 
 @Component({
   selector: 'app-cart-drawer',
@@ -34,7 +36,12 @@ import { CartService } from '../../core/services/cart.service';
 
           <div class="cart-items-list" *ngIf="cartService.items().length > 0">
             <div class="cart-item-card" *ngFor="let item of cartService.items()">
-              <img [src]="item.product.imageUrl || defaultImage" [alt]="item.product.name" class="item-img" />
+              <img
+                [src]="getItemImage(item)"
+                [alt]="item.product.name"
+                class="item-img"
+                (error)="onImageError($event, item)"
+              />
               <div class="item-details">
                 <div class="item-brand">{{ item.product.brand }}</div>
                 <h5 class="item-title">{{ item.product.name }}</h5>
@@ -404,7 +411,6 @@ export class CartDrawerComponent {
 
   orderSuccess = false;
   lastOrderTotal = 0;
-  defaultImage = 'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=800&q=80';
 
   checkout(): void {
     this.lastOrderTotal = this.cartService.subtotal();
@@ -415,5 +421,19 @@ export class CartDrawerComponent {
   closeSuccess(): void {
     this.orderSuccess = false;
     this.cartService.closeCart();
+  }
+
+  getItemImage(item: CartItem): string {
+    if (item.product.imageUrl && item.product.imageUrl.startsWith('data:image')) {
+      return item.product.imageUrl;
+    }
+    return item.product.imageUrl || ImageHelper.getFallbackImage(item.product.sku, item.product.categoryName);
+  }
+
+  onImageError(event: Event, item: CartItem): void {
+    const target = event.target as HTMLImageElement;
+    if (target) {
+      target.src = ImageHelper.getFallbackImage(item.product.sku, item.product.categoryName);
+    }
   }
 }
