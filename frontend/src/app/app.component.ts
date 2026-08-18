@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { CustomerCatalogComponent } from './components/customer-catalog/customer-catalog.component';
@@ -261,7 +261,30 @@ export class AppComponent {
   activeTab: 'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin' = 'catalog';
   showAuthModal = false;
 
+  constructor() {
+    effect(() => {
+      const isAdmin = this.authService.isAdmin();
+      const isLoggedIn = this.authService.isLoggedIn();
+
+      if (!isAdmin && this.activeTab === 'admin') {
+        this.activeTab = 'catalog';
+      }
+
+      if (!isLoggedIn && (this.activeTab === 'vehicles' || this.activeTab === 'maintenance' || this.activeTab === 'orders' || this.activeTab === 'admin')) {
+        this.activeTab = 'catalog';
+      }
+    });
+  }
+
   onViewChange(tab: 'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin'): void {
+    if (tab === 'admin' && !this.authService.isAdmin()) {
+      this.showAuthModal = true;
+      return;
+    }
+    if ((tab === 'vehicles' || tab === 'maintenance' || tab === 'orders') && !this.authService.isLoggedIn()) {
+      this.showAuthModal = true;
+      return;
+    }
     this.activeTab = tab;
   }
 

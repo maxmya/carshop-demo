@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product.service';
@@ -1855,8 +1855,26 @@ export class AdminDashboardComponent implements OnInit {
     lastDate: new Date().toISOString().substring(0, 10)
   };
 
+  constructor() {
+    effect(() => {
+      if (!this.authService.isAdmin()) {
+        this.products = [];
+        this.categories = [];
+        this.customers = [];
+        this.shopVehicles = [];
+        this.orders = [];
+        this.serviceTypes = [];
+        this.selectedCustomerOverview = null;
+        this.selectedOrder = null;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   ngOnInit(): void {
-    this.loadAllData();
+    if (this.authService.isAdmin()) {
+      this.loadAllData();
+    }
   }
 
   loadAllData(): void {
