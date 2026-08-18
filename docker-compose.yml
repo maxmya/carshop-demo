@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      # Mapped to host port 5433 to prevent collision with local host PostgreSQL on 5432
+      # Mapped to host port 5433 to avoid collision with local host PostgreSQL on 5432
       - "${POSTGRES_HOST_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -54,7 +54,8 @@ services:
     depends_on:
       - backend
     ports:
-      - "4200:80"
+      # Mapped to port 80 by default (override with FRONTEND_PORT=4200 if ng serve is stopped)
+      - "${FRONTEND_PORT:-80}:80"
     networks:
       - carshop_network
 
