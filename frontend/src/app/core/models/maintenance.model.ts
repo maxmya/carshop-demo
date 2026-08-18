@@ -4,6 +4,7 @@ export interface MaintenanceServiceType {
   nameAr?: string;
   defaultIntervalDays?: number;
   defaultIntervalMileage?: number;
+  defaultIntervalKm?: number;
   isActive: boolean;
 }
 
@@ -27,6 +28,8 @@ export interface MaintenanceRecordRequest {
   serviceTypeId: number;
   lastDate: string;
   lastMileage: number;
+  nextDate?: string;
+  nextMileage?: number;
   notes?: string;
 }
 
@@ -35,7 +38,7 @@ export interface OilChangeRecord {
   vehicleId: number;
   vehicleName?: string;
   oilProductId?: number;
-  oilBrand: string;
+  oilBrand?: string;
   oilViscosity?: string;
   oilFilterReplaced?: boolean;
   changeDate: string;
@@ -49,11 +52,13 @@ export interface OilChangeRecord {
 export interface OilChangeRecordRequest {
   vehicleId: number;
   oilProductId?: number;
-  oilBrand: string;
+  oilBrand?: string;
   oilViscosity?: string;
   oilFilterReplaced?: boolean;
   changeDate: string;
   mileageAtChange: number;
+  nextDate?: string;
+  nextMileage?: number;
   notes?: string;
 }
 
