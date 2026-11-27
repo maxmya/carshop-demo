@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { ApiResponse, AuthResponse, User } from '../models/user.model';
+import { VendorRegisterRequest } from '../models/vendor.model';
 
 export interface LoginRequest {
   username: string;
@@ -32,6 +33,7 @@ export class AuthService {
   isLoggedIn = computed(() => !!this.currentUserSignal());
   isAdmin = computed(() => this.currentUserSignal()?.role === 'ROLE_ADMIN');
   isCustomer = computed(() => this.currentUserSignal()?.role === 'ROLE_CUSTOMER');
+  isVendor = computed(() => this.currentUserSignal()?.role === 'ROLE_VENDOR');
 
   login(request: LoginRequest): Observable<ApiResponse<AuthResponse>> {
     return this.http.post<ApiResponse<AuthResponse>>(`${this.apiUrl}/login`, request).pipe(
@@ -45,6 +47,16 @@ export class AuthService {
 
   register(request: RegisterRequest): Observable<ApiResponse<AuthResponse>> {
     return this.http.post<ApiResponse<AuthResponse>>(`${this.apiUrl}/register`, request).pipe(
+      tap(res => {
+        if (res.success && res.data) {
+          this.setSession(res.data);
+        }
+      })
+    );
+  }
+
+  registerVendor(request: VendorRegisterRequest): Observable<ApiResponse<AuthResponse>> {
+    return this.http.post<ApiResponse<AuthResponse>>(`${this.apiUrl}/register-vendor`, request).pipe(
       tap(res => {
         if (res.success && res.data) {
           this.setSession(res.data);
