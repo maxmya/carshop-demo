@@ -71,7 +71,12 @@ import { ImageHelper } from '../../core/utils/image-fallback';
 
           <!-- Items List (When Cart has items and not showing checkout form yet) -->
           <div class="cart-items-list" *ngIf="cartService.items().length > 0 && !showCheckoutForm && !lastCreatedOrder">
-            <div class="cart-item-card" *ngFor="let item of cartService.items()">
+            <section class="vendor-group" *ngFor="let group of cartService.vendorGroups()">
+            <div class="vendor-group-header">
+              <span class="vendor-group-name">🏪 {{ group.vendorName || 'متجر كارشوب الرئيسي' }}</span>
+              <span class="vendor-group-count">({{ group.items.length }} منتج)</span>
+            </div>
+            <div class="cart-item-card" *ngFor="let item of group.items">
               <img
                 [src]="getItemImage(item)"
                 [alt]="item.product.nameAr || item.product.name"
@@ -96,6 +101,17 @@ import { ImageHelper } from '../../core/utils/image-fallback';
                 </div>
               </div>
             </div>
+            <div class="vendor-group-subtotal">
+              <span>مجموع هذا البائع:</span>
+              <span class="price-tag">
+                <span>{{ group.subtotal | number:'1.2-2' }}</span>
+                <span class="price-currency">ج.م</span>
+              </span>
+            </div>
+            </section>
+            <p class="single-checkout-note" *ngIf="cartService.vendorGroups().length > 1">
+              طلبك يضم منتجات من أكثر من بائع، وسيتم الدفع مرة واحدة كاش عند الاستلام.
+            </p>
           </div>
 
           <!-- Checkout Form (Cash on Delivery) -->
@@ -260,6 +276,45 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
+    }
+
+    .vendor-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px dashed var(--color-border);
+    }
+
+    .vendor-group-header {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+    }
+
+    .vendor-group-name {
+      font-weight: 800;
+      color: var(--color-text);
+    }
+
+    .vendor-group-count {
+      color: var(--color-text-muted);
+      font-size: 0.75rem;
+    }
+
+    .vendor-group-subtotal {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--color-text-secondary);
+    }
+
+    .single-checkout-note {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      text-align: center;
     }
 
     .cart-item-card {

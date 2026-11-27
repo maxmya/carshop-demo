@@ -54,6 +54,16 @@ import { ImageHelper } from '../../core/utils/image-fallback';
               </div>
             </div>
 
+            <!-- Seller / Vendor -->
+            <div class="vendor-box" [class.house-store]="!product.vendorName">
+              <span class="vendor-icon">🏪</span>
+              <div class="vendor-text">
+                <span class="vendor-lbl">يباع بواسطة</span>
+                <span class="vendor-name">{{ product.vendorName || 'متجر كارشوب الرئيسي' }}</span>
+              </div>
+              <span class="vendor-tag" *ngIf="!product.vendorName">رسمي</span>
+            </div>
+
             <div class="price-stock-box">
               <div class="price-val price-tag">
                 <span>{{ product.price | number:'1.2-2' }}</span>
@@ -223,6 +233,46 @@ import { ImageHelper } from '../../core/utils/image-fallback';
     .spec-val {
       color: var(--color-secondary);
       font-weight: 700;
+    }
+
+    .vendor-box {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 1rem;
+      background-color: var(--color-surface-hover);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+
+    .vendor-icon {
+      font-size: 1.25rem;
+    }
+
+    .vendor-text {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .vendor-lbl {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    .vendor-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--color-text);
+    }
+
+    .vendor-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--color-primary);
+      border: 1px solid var(--color-primary);
+      padding: 0.1rem 0.45rem;
+      border-radius: var(--radius-sm);
     }
 
     .price-stock-box {

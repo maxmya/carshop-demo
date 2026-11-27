@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { OrderService } from '../../core/services/order.service';
 import { AuthService } from '../../core/services/auth.service';
 import { Order } from '../../core/models/order.model';
+import { VendorOrderItemStatus } from '../../core/models/vendor.model';
 
 @Component({
   selector: 'app-customer-orders',
@@ -60,6 +61,16 @@ import { Order } from '../../core/models/order.model';
               <div class="item-name-col">
                 <strong>{{ item.productName }}</strong>
                 <span class="qty-multiplier"> × {{ item.quantity }}</span>
+                <div class="item-vendor-row">
+                  <span class="item-vendor">🏪 {{ item.vendorName || houseStoreLabel }}</span>
+                  <span
+                    class="fulfillment-badge"
+                    *ngIf="item.fulfillmentStatus"
+                    [ngClass]="getFulfillmentClass(item.fulfillmentStatus)"
+                  >
+                    {{ getFulfillmentLabel(item.fulfillmentStatus) }}
+                  </span>
+                </div>
               </div>
               <div class="item-subtotal-col price-tag">
                 <span>{{ item.subtotal | number:'1.2-2' }}</span>
@@ -224,6 +235,33 @@ import { Order } from '../../core/models/order.model';
       font-size: 0.9rem;
     }
 
+    .item-vendor-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+
+    .item-vendor {
+      font-size: 0.78rem;
+      color: var(--color-text-muted);
+      font-weight: 700;
+    }
+
+    .fulfillment-badge {
+      padding: 0.1rem 0.5rem;
+      border-radius: var(--radius-full);
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .fulfillment-shipped {
+      background: var(--color-primary-subtle);
+      color: var(--color-primary);
+      border: 1px solid var(--color-border);
+    }
+
     .qty-multiplier {
       color: var(--color-secondary);
       font-weight: 700;
@@ -275,6 +313,7 @@ export class CustomerOrdersComponent implements OnInit {
 
   orders: Order[] = [];
   loading = false;
+  readonly houseStoreLabel = 'متجر كارشوب الرئيسي';
 
   ngOnInit(): void {
     if (this.authService.isLoggedIn()) {
@@ -306,6 +345,28 @@ export class CustomerOrdersComponent implements OnInit {
       case 'COMPLETED': return 'status-completed';
       case 'CANCELLED': return 'status-cancelled';
       default: return '';
+    }
+  }
+
+  getFulfillmentClass(status: VendorOrderItemStatus): string {
+    switch (status) {
+      case 'PENDING': return 'status-pending';
+      case 'CONFIRMED': return 'status-confirmed';
+      case 'SHIPPED': return 'fulfillment-shipped';
+      case 'DELIVERED': return 'status-completed';
+      case 'CANCELLED': return 'status-cancelled';
+      default: return '';
+    }
+  }
+
+  getFulfillmentLabel(status: VendorOrderItemStatus): string {
+    switch (status) {
+      case 'PENDING': return 'بانتظار تأكيد البائع';
+      case 'CONFIRMED': return 'أكده البائع';
+      case 'SHIPPED': return 'تم الشحن';
+      case 'DELIVERED': return 'تم التسليم';
+      case 'CANCELLED': return 'ألغاه البائع';
+      default: return status;
     }
   }
 
