@@ -3,8 +3,10 @@ package com.carshop.ecommerce.controller;
 import com.carshop.ecommerce.dto.ApiResponse;
 import com.carshop.ecommerce.dto.OrderDto;
 import com.carshop.ecommerce.dto.OrderRequest;
+import com.carshop.ecommerce.entity.ItemFulfillmentStatus;
 import com.carshop.ecommerce.entity.OrderStatus;
 import com.carshop.ecommerce.entity.User;
+import com.carshop.ecommerce.exception.BadRequestException;
 import com.carshop.ecommerce.exception.UnauthorizedException;
 import com.carshop.ecommerce.repository.UserRepository;
 import com.carshop.ecommerce.service.OrderService;
@@ -75,6 +77,51 @@ public class OrderController {
         OrderStatus status = OrderStatus.valueOf(statusStr.toUpperCase());
         OrderDto updated = orderService.updateOrderStatus(id, status);
         return ResponseEntity.ok(ApiResponse.ok("Order status updated to " + status, updated));
+    }
+
+    // Vendor lists orders containing their items (filtered to their items only)
+    @GetMapping("/vendor/orders")
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<ApiResponse<List<OrderDto>>> getVendorOrders(Principal principal) {
+        String username = requireUsername(principal);
+        return ResponseEntity.ok(ApiResponse.ok("Vendor orders fetched", orderService.getVendorOrders(username)));
+    }
+
+    // Vendor views a single order (filtered to their items only)
+    @GetMapping("/vendor/orders/{id}")
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<ApiResponse<OrderDto>> getVendorOrderById(@PathVariable Long id, Principal principal) {
+        String username = requireUsername(principal);
+        return ResponseEntity.ok(ApiResponse.ok("Vendor order fetched", orderService.getVendorOrderById(username, id)));
+    }
+
+    // Vendor updates fulfillment status of one of their own items
+    @PatchMapping("/vendor/orders/{orderId}/items/{itemId}/status")
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<ApiResponse<OrderDto>> updateVendorItemStatus(@PathVariable Long orderId,
+                                                                        @PathVariable Long itemId,
+                                                                        @RequestBody Map<String, String> payload,
+                                                                        Principal principal) {
+        String username = requireUsername(principal);
+        String statusStr = payload == null ? null : payload.get("status");
+        if (statusStr == null || statusStr.isBlank()) {
+            throw new BadRequestException("Fulfillment status is required");
+        }
+        ItemFulfillmentStatus status;
+        try {
+            status = ItemFulfillmentStatus.valueOf(statusStr.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            throw new BadRequestException("Invalid fulfillment status: " + statusStr);
+        }
+        OrderDto updated = orderService.updateVendorItemStatus(username, orderId, itemId, status);
+        return ResponseEntity.ok(ApiResponse.ok("Item fulfillment status updated to " + status, updated));
+    }
+
+    private String requireUsername(Principal principal) {
+        if (principal == null) {
+            throw new UnauthorizedException("User must be authenticated to access orders");
+        }
+        return principal.getName();
     }
 
     private Long resolveCustomerId(Principal principal) {
