@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product.service';
 import { OrderService } from '../../core/services/order.service';
 import { MaintenanceService } from '../../core/services/maintenance.service';
-import { AdminService } from '../../core/services/admin.service';
+import { AdminService, AdminVendorSummary } from '../../core/services/admin.service';
+import { VendorStatus } from '../../core/models/vendor.model';
 import { AuthService } from '../../core/services/auth.service';
 import { Product, Category, ProductRequest } from '../../core/models/product.model';
 import { Order, OrderStatus } from '../../core/models/order.model';
@@ -74,6 +75,17 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
             🛒 إدارة الطلبات
             <span class="nav-counter" *ngIf="getPendingOrdersCount() > 0">
               {{ getPendingOrdersCount() }}
+            </span>
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            [class.active]="activeTab === 'vendors'"
+            (click)="activeTab = 'vendors'"
+          >
+            🏪 Vendors / التجار
+            <span class="nav-counter" *ngIf="getVendorCountByStatus('PENDING') > 0">
+              {{ getVendorCountByStatus('PENDING') }}
             </span>
           </button>
           <button
@@ -270,6 +282,7 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
                   <tr>
                     <th>المنتج</th>
                     <th>القسم والماركة</th>
+                    <th>التاجر</th>
                     <th>رقم القطعة / OEM</th>
                     <th>السعر (ج.م)</th>
                     <th>المخزون</th>
@@ -291,6 +304,10 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
                         <span class="badge badge-gold">{{ p.categoryName || 'عام' }}</span>
                         <span class="brand-tag" *ngIf="p.brand">{{ p.brand }}</span>
                       </div>
+                    </td>
+                    <td class="vendor-cell">
+                      <span class="badge badge-blue" *ngIf="p.vendorName">🏪 {{ p.vendorName }}</span>
+                      <span class="badge badge-secondary" *ngIf="!p.vendorName">{{ houseStoreLabel }}</span>
                     </td>
                     <td class="font-mono font-sm">
                       <div>{{ p.partNumber || '-' }}</div>
@@ -579,6 +596,7 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
                     <th>العميل</th>
                     <th>الهاتف</th>
                     <th>تاريخ ووقت الطلب</th>
+                    <th>التجار</th>
                     <th>الأصناف</th>
                     <th>الإجمالي</th>
                     <th>طريقة الدفع</th>
@@ -592,6 +610,9 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
                     <td>{{ ord.customerName }}</td>
                     <td dir="ltr" class="text-right">{{ ord.customerPhone }}</td>
                     <td class="text-muted font-sm">{{ formatDateTime(ord.createdAt) }}</td>
+                    <td class="vendor-cell">
+                      <span class="badge badge-blue" *ngFor="let vn of getOrderVendorNames(ord)">{{ vn }}</span>
+                    </td>
                     <td>
                       <span class="badge badge-secondary">{{ ord.items?.length || 1 }} أصناف</span>
                     </td>
@@ -608,6 +629,108 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
                       <button type="button" class="btn btn-primary btn-sm" (click)="openOrderDetails(ord)">
                         🔍 فحص وتحديث
                       </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================================
+             SECTION 5b: VENDORS (Marketplace Sellers Approval & Suspension)
+             ========================================================================= -->
+        <section *ngIf="activeTab === 'vendors'" class="tab-panel">
+          <div class="panel-header">
+            <div>
+              <h3>إدارة التجار والبائعين (Vendors)</h3>
+              <p class="panel-sub">مراجعة طلبات انضمام التجار، اعتمادهم أو إيقافهم، ومتابعة منتجاتهم وطلباتهم</p>
+            </div>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="loadVendors()">
+                🔄 تحديث التجار
+              </button>
+            </div>
+          </div>
+
+          <!-- Vendor Status & Search Filters -->
+          <div class="filters-bar card">
+            <input
+              type="text"
+              class="form-control filter-search"
+              [(ngModel)]="vendorSearch"
+              placeholder="ابحث باسم المتجر، اسم المستخدم، أو رقم الهاتف..."
+            />
+            <select class="form-control filter-select vendor-status-filter" [(ngModel)]="vendorStatusFilter">
+              <option value="">جميع الحالات ({{ vendors.length }})</option>
+              <option value="PENDING">بانتظار الاعتماد ({{ getVendorCountByStatus('PENDING') }})</option>
+              <option value="APPROVED">معتمد ({{ getVendorCountByStatus('APPROVED') }})</option>
+              <option value="SUSPENDED">موقوف ({{ getVendorCountByStatus('SUSPENDED') }})</option>
+            </select>
+          </div>
+
+          <!-- Vendors Table -->
+          <div class="card table-container">
+            <div *ngIf="filteredVendors.length === 0" class="empty-state">
+              <p>لا يوجد تجار مطابقون للبحث أو التصفية الحالية.</p>
+            </div>
+
+            <div class="table-responsive" *ngIf="filteredVendors.length > 0">
+              <table class="data-table vendors-table">
+                <thead>
+                  <tr>
+                    <th>المتجر</th>
+                    <th>صاحب الحساب</th>
+                    <th>الهاتف</th>
+                    <th>تاريخ التسجيل</th>
+                    <th>المنتجات</th>
+                    <th>الطلبات</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let v of filteredVendors" [class.disabled-row]="v.status === 'SUSPENDED'">
+                    <td>
+                      <div class="prod-cell">
+                        <strong class="prod-title">{{ v.storeNameAr || v.storeName }}</strong>
+                        <span class="prod-en" *ngIf="v.storeNameAr">{{ v.storeName }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div>{{ v.ownerUsername || '-' }}</div>
+                      <div class="text-muted font-sm" dir="ltr" *ngIf="v.ownerEmail">{{ v.ownerEmail }}</div>
+                    </td>
+                    <td dir="ltr" class="text-right">{{ v.phone || '-' }}</td>
+                    <td class="text-muted font-sm">{{ formatDate(v.createdAt) }}</td>
+                    <td><strong class="vendor-product-count">{{ v.productCount || 0 }}</strong></td>
+                    <td><strong class="vendor-order-count">{{ v.orderCount || 0 }}</strong></td>
+                    <td>
+                      <span class="status-pill vendor-{{ v.status.toLowerCase() }}">
+                        {{ translateVendorStatus(v.status) }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="row-actions">
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm vendor-approve-btn"
+                          *ngIf="v.status !== 'APPROVED'"
+                          [disabled]="vendorUpdatingId === v.id"
+                          (click)="setVendorStatus(v, 'APPROVED')"
+                        >
+                          ✔ اعتماد
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-danger btn-sm vendor-suspend-btn"
+                          *ngIf="v.status !== 'SUSPENDED'"
+                          [disabled]="vendorUpdatingId === v.id"
+                          (click)="setVendorStatus(v, 'SUSPENDED')"
+                        >
+                          ⛔ إيقاف
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
@@ -792,6 +915,7 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
                 <thead>
                   <tr>
                     <th>الصنف المطلوب</th>
+                    <th>التاجر</th>
                     <th>سعر الوحدة</th>
                     <th>الكمية</th>
                     <th>الإجمالي الجزئي</th>
@@ -802,6 +926,7 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
                     <td>
                       <strong>{{ item.productName }}</strong>
                     </td>
+                    <td class="font-sm">{{ item.vendorName || houseStoreLabel }}</td>
                     <td>{{ item.unitPrice }} ج.م</td>
                     <td>{{ item.quantity }}</td>
                     <td class="price-val">{{ item.subtotal }} ج.م</td>
@@ -1535,6 +1660,15 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
     .status-pill.preparing { background: var(--color-secondary-subtle); color: var(--color-secondary); border: 1px solid rgba(15, 118, 110, 0.3); }
     .status-pill.completed { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
     .status-pill.cancelled { background: var(--color-error-bg); color: var(--color-error); border: 1px solid var(--color-error-border); }
+    .status-pill.vendor-pending { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+    .status-pill.vendor-approved { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+    .status-pill.vendor-suspended { background: var(--color-error-bg); color: var(--color-error); border: 1px solid var(--color-error-border); }
+
+    .vendor-cell .badge {
+      display: inline-block;
+      margin: 0.1rem;
+      white-space: nowrap;
+    }
 
     /* Empty States */
     .empty-state {
@@ -1777,8 +1911,11 @@ export class AdminDashboardComponent implements OnInit {
 
   Math = Math;
 
-  activeTab: 'dashboard' | 'products' | 'customers' | 'vehicles' | 'orders' | 'settings' = 'dashboard';
+  activeTab: 'dashboard' | 'products' | 'customers' | 'vehicles' | 'orders' | 'vendors' | 'settings' = 'dashboard';
   systemMessage = '';
+
+  /** Label shown for products / order items that belong to the house store (no vendor). */
+  readonly houseStoreLabel = 'المتجر الرئيسي';
 
   // Data Arrays
   products: Product[] = [];
@@ -1787,6 +1924,7 @@ export class AdminDashboardComponent implements OnInit {
   shopVehicles: AdminVehicleSummary[] = [];
   orders: Order[] = [];
   serviceTypes: MaintenanceServiceType[] = [];
+  vendors: AdminVendorSummary[] = [];
 
   // Search & Filters
   productSearch = '';
@@ -1796,6 +1934,9 @@ export class AdminDashboardComponent implements OnInit {
   vehicleFilterMode: 'all' | 'due' = 'all';
   orderSearch = '';
   orderStatusFilter = '';
+  vendorSearch = '';
+  vendorStatusFilter: VendorStatus | '' = '';
+  vendorUpdatingId: number | null = null;
 
   // Modals visibility
   showProductModal = false;
@@ -1864,6 +2005,7 @@ export class AdminDashboardComponent implements OnInit {
         this.shopVehicles = [];
         this.orders = [];
         this.serviceTypes = [];
+        this.vendors = [];
         this.selectedCustomerOverview = null;
         this.selectedOrder = null;
         this.cdr.markForCheck();
@@ -1884,6 +2026,18 @@ export class AdminDashboardComponent implements OnInit {
     this.loadShopVehicles();
     this.loadOrders();
     this.loadServiceTypes();
+    this.loadVendors();
+  }
+
+  loadVendors(): void {
+    // Fetch every vendor once; the status filter is applied client-side so the
+    // per-status counters in the filter dropdown and tab badge stay accurate.
+    this.adminService.getVendors().subscribe({
+      next: list => {
+        this.vendors = list || [];
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   loadProducts(): void {
@@ -1993,6 +2147,70 @@ export class AdminDashboardComponent implements OnInit {
         (o.customerPhone && o.customerPhone.includes(q));
       return matchStatus && matchQ;
     });
+  }
+
+  get filteredVendors(): AdminVendorSummary[] {
+    const q = this.vendorSearch.trim().toLowerCase();
+    return this.vendors.filter(v => {
+      const matchStatus = !this.vendorStatusFilter || v.status === this.vendorStatusFilter;
+      const matchQ = !q ||
+        (v.storeName && v.storeName.toLowerCase().includes(q)) ||
+        (v.storeNameAr && v.storeNameAr.toLowerCase().includes(q)) ||
+        (v.ownerUsername && v.ownerUsername.toLowerCase().includes(q)) ||
+        (v.ownerEmail && v.ownerEmail.toLowerCase().includes(q)) ||
+        (v.phone && v.phone.includes(q));
+      return matchStatus && matchQ;
+    });
+  }
+
+  // --- Vendor Helpers & Actions ---
+  getVendorCountByStatus(status: VendorStatus): number {
+    return this.vendors.filter(v => v.status === status).length;
+  }
+
+  /** Distinct seller names across an order's items; items without a vendor belong to the house store. */
+  getOrderVendorNames(order: Order): string[] {
+    const items = order.items || [];
+    if (items.length === 0) return [this.houseStoreLabel];
+    const names = new Set<string>();
+    for (const item of items) {
+      names.add(item.vendorName || this.houseStoreLabel);
+    }
+    return Array.from(names);
+  }
+
+  setVendorStatus(vendor: AdminVendorSummary, status: VendorStatus): void {
+    if (vendor.status === status) return;
+    if (status === 'SUSPENDED' && !confirm(`هل تريد إيقاف التاجر "${vendor.storeNameAr || vendor.storeName}"؟ ستُخفى منتجاته من المتجر.`)) {
+      return;
+    }
+    this.vendorUpdatingId = vendor.id;
+    this.adminService.updateVendorStatus(vendor.id, status).subscribe({
+      next: updated => {
+        const idx = this.vendors.findIndex(v => v.id === vendor.id);
+        if (idx !== -1) {
+          // Keep counts from the existing row if the PATCH response omits them.
+          this.vendors[idx] = { ...this.vendors[idx], ...(updated || {}), status: updated?.status || status };
+        }
+        this.vendorUpdatingId = null;
+        this.systemMessage = `تم تحديث حالة التاجر ${vendor.storeNameAr || vendor.storeName} إلى ${this.translateVendorStatus(updated?.status || status)}`;
+        this.cdr.markForCheck();
+      },
+      error: err => {
+        this.vendorUpdatingId = null;
+        this.systemMessage = err.error?.message || 'تعذر تحديث حالة التاجر';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  translateVendorStatus(status: VendorStatus): string {
+    switch (status) {
+      case 'PENDING': return 'بانتظار الاعتماد';
+      case 'APPROVED': return 'معتمد';
+      case 'SUSPENDED': return 'موقوف';
+      default: return status;
+    }
   }
 
   // --- Operational Counters ---
