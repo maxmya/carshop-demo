@@ -22,6 +22,10 @@ public class ProductDto {
     private String oilPackageSize;
     private Boolean featured;
     private String specifications;
+    // Owning vendor; all null for house-store products.
+    private Long vendorId;
+    private String vendorName;
+    private String vendorSlug;
 
     public ProductDto() {}
 
@@ -81,4 +85,13 @@ public class ProductDto {
 
     public String getSpecifications() { return specifications; }
     public void setSpecifications(String specifications) { this.specifications = specifications; }
+
+    public Long getVendorId() { return vendorId; }
+    public void setVendorId(Long vendorId) { this.vendorId = vendorId; }
+
+    public String getVendorName() { return vendorName; }
+    public void setVendorName(String vendorName) { this.vendorName = vendorName; }
+
+    public String getVendorSlug() { return vendorSlug; }
+    public void setVendorSlug(String vendorSlug) { this.vendorSlug = vendorSlug; }
 }
