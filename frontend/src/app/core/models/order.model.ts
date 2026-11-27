@@ -1,3 +1,5 @@
+import { VendorOrderItemStatus } from './vendor.model';
+
 export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PREPARING' | 'COMPLETED' | 'CANCELLED';
 
 export interface OrderItem {
@@ -7,6 +9,10 @@ export interface OrderItem {
   quantity: number;
   unitPrice: number;
   subtotal: number;
+  /** Selling vendor; null/undefined means the house store. */
+  vendorId?: number | null;
+  vendorName?: string | null;
+  fulfillmentStatus?: VendorOrderItemStatus | null;
 }
 
 export interface Order {

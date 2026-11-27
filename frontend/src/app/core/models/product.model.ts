@@ -27,6 +27,10 @@ export interface Product {
   oilPackageSize?: string;
   featured?: boolean;
   specifications?: string;
+  /** Owning vendor; null/undefined means the house store. */
+  vendorId?: number | null;
+  vendorName?: string | null;
+  vendorSlug?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
