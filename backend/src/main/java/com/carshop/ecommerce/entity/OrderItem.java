@@ -33,6 +33,15 @@ public class OrderItem {
     @Column(name = "total_price", nullable = false, precision = 12, scale = 2)
     private BigDecimal totalPrice;
 
+    /** Vendor that fulfils this line, snapshotted from the product at checkout; null means the house store. */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "vendor_id")
+    private Vendor vendor;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fulfillment_status", nullable = false)
+    private ItemFulfillmentStatus fulfillmentStatus = ItemFulfillmentStatus.PENDING;
+
     public OrderItem() {}
 
     public OrderItem(Order order, Product product, String productName, Integer quantity, BigDecimal unitPrice, BigDecimal totalPrice) {
@@ -64,4 +73,10 @@ public class OrderItem {
 
     public BigDecimal getTotalPrice() { return totalPrice; }
     public void setTotalPrice(BigDecimal totalPrice) { this.totalPrice = totalPrice; }
+
+    public Vendor getVendor() { return vendor; }
+    public void setVendor(Vendor vendor) { this.vendor = vendor; }
+
+    public ItemFulfillmentStatus getFulfillmentStatus() { return fulfillmentStatus; }
+    public void setFulfillmentStatus(ItemFulfillmentStatus fulfillmentStatus) { this.fulfillmentStatus = fulfillmentStatus; }
 }

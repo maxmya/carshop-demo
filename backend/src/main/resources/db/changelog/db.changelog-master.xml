@@ -12,5 +12,6 @@
     <include file="db/changelog/changes/005-create-vehicles-table.xml"/>
     <include file="db/changelog/changes/006-create-maintenance-tables.xml"/>
     <include file="db/changelog/changes/007-create-reminders-table.xml"/>
+    <include file="db/changelog/changes/008-create-vendors-and-ownership.xml"/>
 
 </databaseChangeLog>

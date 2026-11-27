@@ -31,6 +31,11 @@ public class Product {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
+    /** Owning vendor; null means the product belongs to the house store. */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "vendor_id")
+    private Vendor vendor;
+
     private String brand;
 
     @Column(name = "part_number")
@@ -88,6 +93,9 @@ public class Product {
 
     public Category getCategory() { return category; }
     public void setCategory(Category category) { this.category = category; }
+
+    public Vendor getVendor() { return vendor; }
+    public void setVendor(Vendor vendor) { this.vendor = vendor; }
 
     public String getBrand() { return brand; }
     public void setBrand(String brand) { this.brand = brand; }

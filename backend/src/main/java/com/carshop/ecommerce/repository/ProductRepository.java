@@ -17,6 +17,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByIsOilTrueAndIsActiveTrue();
     Optional<Product> findByPartNumber(String partNumber);
 
+    // Vendor-scoped queries (vendor_id NULL = house store)
+    List<Product> findByVendorIdOrderByCreatedAtDesc(Long vendorId);
+    Optional<Product> findByIdAndVendorId(Long id, Long vendorId);
+    List<Product> findByVendorIdAndIsActiveTrue(Long vendorId);
+    long countByVendorId(Long vendorId);
+
     @Query("SELECT p FROM Product p WHERE p.isActive = true AND " +
            "(LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
            "LOWER(p.nameAr) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
