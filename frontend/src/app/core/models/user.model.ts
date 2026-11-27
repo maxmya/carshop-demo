@@ -1,11 +1,16 @@
+import { Vendor } from './vendor.model';
+
+export type UserRole = 'ROLE_ADMIN' | 'ROLE_CUSTOMER' | 'ROLE_VENDOR';
+
 export interface User {
   id: number;
   username: string;
   email: string;
   fullName?: string;
   phone?: string;
-  role: 'ROLE_ADMIN' | 'ROLE_CUSTOMER';
+  role: UserRole;
   createdAt?: string;
+  vendor?: Vendor | null;
 }
 
 export interface AuthResponse {
@@ -15,7 +20,7 @@ export interface AuthResponse {
   username: string;
   email: string;
   fullName?: string;
-  role: 'ROLE_ADMIN' | 'ROLE_CUSTOMER';
+  role: UserRole;
 }
 
 export interface ApiResponse<T> {
