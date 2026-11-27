@@ -66,10 +66,15 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/maintenance/service-types").permitAll()
+                // Public vendor storefront directory (service layer returns APPROVED vendors only)
+                .requestMatchers(HttpMethod.GET, "/api/vendors", "/api/vendors/**").permitAll()
                 // H2 web console
                 .requestMatchers("/h2-console/**").permitAll()
                 // Admin exclusive operations
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                // Vendor self-service area (vendors manage their own listings via /api/vendor/products)
+                .requestMatchers("/api/vendor", "/api/vendor/**").hasRole("VENDOR")
+                // Catalog writes stay admin-only; vendors never write through /api/products
                 .requestMatchers(HttpMethod.POST, "/api/products/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/products/**").hasRole("ADMIN")

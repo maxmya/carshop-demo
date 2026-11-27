@@ -4,6 +4,7 @@ import com.carshop.ecommerce.dto.AuthRequest;
 import com.carshop.ecommerce.dto.AuthResponse;
 import com.carshop.ecommerce.dto.RegisterRequest;
 import com.carshop.ecommerce.dto.UserDto;
+import com.carshop.ecommerce.dto.VendorRegisterRequest;
 import com.carshop.ecommerce.security.JwtUtils;
 import com.carshop.ecommerce.security.UserDetailsServiceImpl;
 import com.carshop.ecommerce.service.AuthService;
@@ -21,6 +22,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDateTime;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -92,6 +95,45 @@ class AuthControllerTest {
                 .content(objectMapper.writeValueAsString(registerRequest)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    void registerVendor_ValidRequest_ReturnsCreatedWithVendorRole() throws Exception {
+        VendorRegisterRequest request = new VendorRegisterRequest();
+        request.setUsername("partsco");
+        request.setEmail("parts@shop.com");
+        request.setPassword("password123");
+        request.setStoreName("Cairo Parts");
+
+        AuthResponse vendorResponse = new AuthResponse(
+                "vendor-token", "Bearer", 2L, "partsco", "parts@shop.com", "partsco", "ROLE_VENDOR");
+        vendorResponse.setVendorStatus("PENDING");
+        when(authService.registerVendor(any(VendorRegisterRequest.class))).thenReturn(vendorResponse);
+
+        mockMvc.perform(post("/api/auth/register-vendor")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.token").value("vendor-token"))
+                .andExpect(jsonPath("$.data.role").value("ROLE_VENDOR"))
+                .andExpect(jsonPath("$.data.vendorStatus").value("PENDING"));
+    }
+
+    @Test
+    void registerVendor_MissingStoreName_ReturnsBadRequest() throws Exception {
+        VendorRegisterRequest request = new VendorRegisterRequest();
+        request.setUsername("partsco");
+        request.setEmail("parts@shop.com");
+        request.setPassword("password123");
+
+        mockMvc.perform(post("/api/auth/register-vendor")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.data.storeName").exists());
+
+        verify(authService, never()).registerVendor(any(VendorRegisterRequest.class));
     }
 
     @Test
