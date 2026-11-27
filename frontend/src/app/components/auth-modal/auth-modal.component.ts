@@ -2,6 +2,9 @@ import { Component, EventEmitter, OnInit, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/auth.service';
+import { VendorRegisterRequest } from '../../core/models/vendor.model';
+
+type AuthMode = 'login' | 'register' | 'vendor';
 
 @Component({
   selector: 'app-auth-modal',
@@ -36,6 +39,15 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
           >
             حساب عميل جديد
           </button>
+          <button
+            type="button"
+            class="auth-tab"
+            [class.active]="authMode === 'vendor'"
+            (click)="setMode('vendor')"
+            title="Sell on Carshop"
+          >
+            تسجيل كتاجر
+          </button>
         </div>
 
         <!-- Bootstrap Admin Notification -->
@@ -54,10 +66,39 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
           {{ successMessage }}
         </div>
 
+        <!-- Vendor pending-approval notice -->
+        <div class="pending-banner" *ngIf="vendorRegistered">
+          <strong>تم استلام طلب فتح متجرك "{{ vendorStore.storeNameAr || vendorStore.storeName }}" بنجاح!</strong>
+          <p>حسابك كتاجر قيد المراجعة حالياً من إدارة المتجر. ستتمكن من إضافة منتجاتك وعرضها للبيع فور الموافقة على المتجر.</p>
+          <button type="button" class="btn btn-primary submit-btn" (click)="close()">حسناً</button>
+        </div>
+
         <!-- Forms -->
-        <form (ngSubmit)="submit()" class="auth-form">
+        <form (ngSubmit)="submit()" class="auth-form" *ngIf="!vendorRegistered">
+          <!-- Vendor Store Fields -->
+          <ng-container *ngIf="authMode === 'vendor' && hasAdmin !== false">
+            <div class="section-title">بيانات المتجر</div>
+
+            <div class="form-group">
+              <label class="form-label">اسم المتجر (بالإنجليزية) *</label>
+              <input type="text" class="form-control" [(ngModel)]="vendorStore.storeName" name="storeName" required placeholder="Store name" dir="ltr" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">اسم المتجر بالعربية</label>
+              <input type="text" class="form-control" [(ngModel)]="vendorStore.storeNameAr" name="storeNameAr" placeholder="مثال: قطع غيار النور" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">نبذة عن المتجر</label>
+              <textarea class="form-control" rows="3" [(ngModel)]="vendorStore.description" name="storeDescription" placeholder="ما الذي يبيعه متجرك؟ العلامات التجارية، التخصص، المنطقة..."></textarea>
+            </div>
+
+            <div class="section-title">بيانات صاحب المتجر</div>
+          </ng-container>
+
           <!-- Register Form -->
-          <ng-container *ngIf="authMode === 'register' || hasAdmin === false">
+          <ng-container *ngIf="authMode === 'register' || authMode === 'vendor' || hasAdmin === false">
             <div class="form-group">
               <label class="form-label">الاسم بالكامل *</label>
               <input type="text" class="form-control" [(ngModel)]="registerData.fullName" name="fullName" required placeholder="مثال: أحمد محمد علي" />
@@ -218,6 +259,31 @@ import { AuthService, LoginRequest, RegisterRequest } from '../../core/services/
       font-weight: 700;
     }
 
+    .pending-banner {
+      background: var(--color-primary-subtle);
+      border: 1px solid var(--color-border);
+      color: var(--color-text);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .pending-banner strong {
+      color: var(--color-primary);
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--color-primary);
+      margin: 0.5rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
     .submit-btn {
       width: 100%;
       margin-top: 1rem;
@@ -230,11 +296,12 @@ export class AuthModalComponent implements OnInit {
 
   authService = inject(AuthService);
 
-  authMode: 'login' | 'register' = 'login';
+  authMode: AuthMode = 'login';
   hasAdmin: boolean | null = null;
   loading = false;
   errorMessage = '';
   successMessage = '';
+  vendorRegistered = false;
 
   loginData: LoginRequest = {
     username: '',
@@ -247,6 +314,12 @@ export class AuthModalComponent implements OnInit {
     password: '',
     fullName: '',
     phone: ''
+  };
+
+  vendorStore: Pick<VendorRegisterRequest, 'storeName' | 'storeNameAr' | 'description'> = {
+    storeName: '',
+    storeNameAr: '',
+    description: ''
   };
 
   ngOnInit(): void {
@@ -262,7 +335,7 @@ export class AuthModalComponent implements OnInit {
     });
   }
 
-  setMode(mode: 'login' | 'register'): void {
+  setMode(mode: AuthMode): void {
     this.authMode = mode;
     this.errorMessage = '';
     this.successMessage = '';
@@ -274,16 +347,19 @@ export class AuthModalComponent implements OnInit {
 
   getModalTitle(): string {
     if (this.hasAdmin === false) return 'إعداد مدير النظام الرئيسي';
+    if (this.authMode === 'vendor') return 'بيع على Carshop - تسجيل كتاجر';
     return this.authMode === 'register' ? 'إنشاء حساب عميل جديد' : 'تسجيل الدخول للمتجر';
   }
 
   getModalSubtitle(): string {
     if (this.hasAdmin === false) return 'أنشئ حساب المدير لتفعيل لوحة التحكم والإدارة';
+    if (this.authMode === 'vendor') return 'افتح متجرك واعرض قطع الغيار والمنتجات للبيع على المنصة بعد موافقة الإدارة';
     return this.authMode === 'register' ? 'سجل بياناتك لإتمام الشراء وحفظ سياراتك وصياناتك' : 'أدخل بيانات حسابك للمتابعة';
   }
 
   getSubmitButtonText(): string {
     if (this.hasAdmin === false) return 'إنشاء حساب المدير وتفعيل النظام';
+    if (this.authMode === 'vendor') return 'إرسال طلب فتح المتجر';
     return this.authMode === 'register' ? 'إنشاء الحساب الآن' : 'دخول';
   }
 
@@ -303,6 +379,26 @@ export class AuthModalComponent implements OnInit {
         error: err => {
           this.loading = false;
           this.errorMessage = err.error?.message || 'تعذر إنشاء حساب المدير';
+        }
+      });
+      return;
+    }
+
+    if (this.authMode === 'vendor') {
+      const request: VendorRegisterRequest = {
+        ...this.registerData,
+        storeName: this.vendorStore.storeName.trim(),
+        storeNameAr: this.vendorStore.storeNameAr?.trim() || undefined,
+        description: this.vendorStore.description?.trim() || undefined
+      };
+      this.authService.registerVendor(request).subscribe({
+        next: () => {
+          this.loading = false;
+          this.vendorRegistered = true;
+        },
+        error: err => {
+          this.loading = false;
+          this.errorMessage = err.error?.message || 'تعذر تسجيل المتجر، يرجى مراجعة البيانات المدخلة';
         }
       });
       return;
