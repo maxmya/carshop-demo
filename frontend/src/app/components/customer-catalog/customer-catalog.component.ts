@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product.service';
 import { CartService } from '../../core/services/cart.service';
 import { Category, Product } from '../../core/models/product.model';
+import { Vendor } from '../../core/models/vendor.model';
 import { ProductDetailModalComponent } from '../product-detail-modal/product-detail-modal.component';
 import { ImageHelper } from '../../core/utils/image-fallback';
 
@@ -66,6 +67,21 @@ import { ImageHelper } from '../../core/utils/image-fallback';
           </button>
         </div>
 
+        <!-- Vendor (Seller) Filter -->
+        <div class="vendor-filter-bar">
+          <label class="vendor-filter-label" for="vendorFilter">البائع:</label>
+          <select
+            id="vendorFilter"
+            class="vendor-select"
+            [(ngModel)]="selectedVendorFilter"
+            (ngModelChange)="applyFilters()"
+          >
+            <option value="ALL">جميع البائعين</option>
+            <option value="HOUSE">{{ houseStoreLabel }}</option>
+            <option *ngFor="let v of vendors" [value]="v.id">{{ v.storeNameAr || v.storeName }}</option>
+          </select>
+        </div>
+
         <!-- Oil Viscosity Filter Tabs (Shown when in Oils view) -->
         <div class="viscosity-bar" *ngIf="showOilsOnly">
           <span class="viscosity-label">لزوجة الزيت:</span>
@@ -122,6 +138,10 @@ import { ImageHelper } from '../../core/utils/image-fallback';
                 {{ product.nameAr || product.name }}
               </h3>
 
+              <span class="vendor-badge" [class.house]="!product.vendorName">
+                يباع بواسطة {{ product.vendorName || houseStoreLabel }}
+              </span>
+
               <div class="product-footer">
                 <div class="price-tag">
                   <span>{{ product.price | number:'1.2-2' }}</span>
@@ -145,7 +165,7 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       <app-product-detail-modal
         *ngIf="selectedProductForModal"
         [product]="selectedProductForModal"
-        (closeModal)="selectedProductForModal = null"
+        (closeDialog)="selectedProductForModal = null"
       ></app-product-detail-modal>
     </div>
   `,
@@ -251,6 +271,47 @@ import { ImageHelper } from '../../core/utils/image-fallback';
       background-color: var(--color-primary);
       color: #ffffff;
       border-color: var(--color-primary);
+    }
+
+    .vendor-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .vendor-filter-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+
+    .vendor-select {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      color: var(--color-text);
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--radius-base);
+      font-weight: 700;
+      font-size: 0.85rem;
+      min-width: 200px;
+      cursor: pointer;
+    }
+
+    .vendor-badge {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--color-secondary);
+      background-color: var(--color-surface-hover);
+      border: 1px solid var(--color-border);
+      padding: 0.1rem 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .vendor-badge.house {
+      color: var(--color-primary);
     }
 
     .viscosity-bar {
@@ -437,6 +498,10 @@ export class CustomerCatalogComponent implements OnInit {
   selectedCategoryId: number | null = null;
   showOilsOnly = false;
   selectedViscosity = 'ALL';
+  /** 'ALL', 'HOUSE' (products with no vendor) or a vendor id as a string. */
+  selectedVendorFilter = 'ALL';
+  vendors: Vendor[] = [];
+  readonly houseStoreLabel = 'متجر كارشوب الرئيسي';
 
   oilViscosities = ['ALL', '0W-20', '5W-30', '5W-40', '10W-40', '15W-40', '20W-50'];
   selectedProductForModal: Product | null = null;
@@ -452,6 +517,19 @@ export class CustomerCatalogComponent implements OnInit {
         if (res.data) {
           this.categories = res.data;
         }
+      }
+    });
+
+    // Vendor list is optional: if it fails, the filter still offers "all" and the house store.
+    this.productService.getVendors().subscribe({
+      next: res => {
+        if (res.data) {
+          this.vendors = res.data;
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {
+        this.vendors = [];
       }
     });
 
@@ -501,11 +579,19 @@ export class CustomerCatalogComponent implements OnInit {
     this.selectedCategoryId = null;
     this.showOilsOnly = false;
     this.selectedViscosity = 'ALL';
+    this.selectedVendorFilter = 'ALL';
     this.applyFilters();
   }
 
   applyFilters(): void {
     let result = [...this.products];
+
+    if (this.selectedVendorFilter === 'HOUSE') {
+      result = result.filter(p => p.vendorId == null);
+    } else if (this.selectedVendorFilter !== 'ALL') {
+      const vendorId = Number(this.selectedVendorFilter);
+      result = result.filter(p => p.vendorId === vendorId);
+    }
 
     if (this.showOilsOnly) {
       result = result.filter(p => p.isOil);

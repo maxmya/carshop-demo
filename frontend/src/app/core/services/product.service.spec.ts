@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ProductService } from './product.service';
 import { Product } from '../models/product.model';
+import { Vendor } from '../models/vendor.model';
 
 describe('ProductService', () => {
   let service: ProductService;
@@ -45,5 +46,20 @@ describe('ProductService', () => {
     const req = httpMock.expectOne('http://localhost:8080/api/products/search?q=Brembo');
     expect(req.request.method).toBe('GET');
     req.flush({ success: true, message: 'Results', data: [] });
+  });
+
+  it('should fetch public vendors list', () => {
+    const mockVendors: Vendor[] = [
+      { id: 7, userId: 3, storeName: 'Cairo Parts', slug: 'cairo-parts', status: 'APPROVED', createdAt: '2026-01-01T00:00:00' }
+    ];
+
+    service.getVendors().subscribe(res => {
+      expect(res.data.length).toBe(1);
+      expect(res.data[0].storeName).toBe('Cairo Parts');
+    });
+
+    const req = httpMock.expectOne('http://localhost:8080/api/vendors');
+    expect(req.request.method).toBe('GET');
+    req.flush({ success: true, message: 'Vendors fetched', data: mockVendors });
   });
 });

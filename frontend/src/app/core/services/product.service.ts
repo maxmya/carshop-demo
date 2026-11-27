@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiResponse } from '../models/user.model';
 import { Category, Product, ProductRequest } from '../models/product.model';
+import { Vendor } from '../models/vendor.model';
 
 @Injectable({
   providedIn: 'root'
@@ -39,6 +40,11 @@ export class ProductService {
 
   getActiveCategories(): Observable<ApiResponse<Category[]>> {
     return this.http.get<ApiResponse<Category[]>>(`${this.apiUrl}/categories`);
+  }
+
+  /** Public list of storefront vendors (used by the catalog vendor filter). */
+  getVendors(): Observable<ApiResponse<Vendor[]>> {
+    return this.http.get<ApiResponse<Vendor[]>>(`${this.apiUrl}/vendors`);
   }
 
   // --- Admin Endpoints ---

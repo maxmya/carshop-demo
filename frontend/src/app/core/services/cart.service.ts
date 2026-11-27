@@ -2,6 +2,14 @@ import { Injectable, computed, signal } from '@angular/core';
 import { CartItem } from '../models/cart.model';
 import { Product } from '../models/product.model';
 
+/** Cart lines sold by one vendor (vendorId null = house store). */
+export interface CartVendorGroup {
+  vendorId: number | null;
+  vendorName: string | null;
+  items: CartItem[];
+  subtotal: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -19,6 +27,24 @@ export class CartService {
   subtotal = computed(() =>
     this.itemsSignal().reduce((acc, item) => acc + (item.product.price * item.quantity), 0)
   );
+
+  /** Cart lines grouped by selling vendor, house store first, in first-added order otherwise. */
+  vendorGroups = computed<CartVendorGroup[]>(() => {
+    const groups = new Map<number | null, CartVendorGroup>();
+    for (const item of this.itemsSignal()) {
+      const vendorId = item.product.vendorId ?? null;
+      let group = groups.get(vendorId);
+      if (!group) {
+        group = { vendorId, vendorName: item.product.vendorName ?? null, items: [], subtotal: 0 };
+        groups.set(vendorId, group);
+      }
+      group.items.push(item);
+      group.subtotal += item.product.price * item.quantity;
+    }
+    return [...groups.values()].sort((a, b) =>
+      (a.vendorId === null ? 0 : 1) - (b.vendorId === null ? 0 : 1)
+    );
+  });
 
   addToCart(product: Product, quantity = 1): void {
     const current = this.itemsSignal();
