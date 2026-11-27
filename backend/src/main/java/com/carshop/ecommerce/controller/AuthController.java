@@ -5,6 +5,7 @@ import com.carshop.ecommerce.dto.AuthRequest;
 import com.carshop.ecommerce.dto.AuthResponse;
 import com.carshop.ecommerce.dto.RegisterRequest;
 import com.carshop.ecommerce.dto.UserDto;
+import com.carshop.ecommerce.dto.VendorRegisterRequest;
 import com.carshop.ecommerce.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -35,6 +36,13 @@ public class AuthController {
         AuthResponse response = authService.registerCustomer(request);
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(ApiResponse.created("Account registered successfully", response));
+    }
+
+    @PostMapping("/register-vendor")
+    public ResponseEntity<ApiResponse<AuthResponse>> registerVendor(@Valid @RequestBody VendorRegisterRequest request) {
+        AuthResponse response = authService.registerVendor(request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(ApiResponse.created("Vendor account registered and pending approval", response));
     }
 
     @PostMapping("/bootstrap-admin")

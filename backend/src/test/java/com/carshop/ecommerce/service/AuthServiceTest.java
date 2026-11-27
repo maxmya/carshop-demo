@@ -3,11 +3,17 @@ package com.carshop.ecommerce.service;
 import com.carshop.ecommerce.dto.AuthRequest;
 import com.carshop.ecommerce.dto.AuthResponse;
 import com.carshop.ecommerce.dto.RegisterRequest;
+import com.carshop.ecommerce.dto.UserDto;
+import com.carshop.ecommerce.dto.VendorRegisterRequest;
 import com.carshop.ecommerce.entity.Role;
 import com.carshop.ecommerce.entity.User;
+import com.carshop.ecommerce.entity.Vendor;
+import com.carshop.ecommerce.entity.VendorStatus;
 import com.carshop.ecommerce.exception.BadRequestException;
 import com.carshop.ecommerce.exception.UnauthorizedException;
 import com.carshop.ecommerce.repository.UserRepository;
+import com.carshop.ecommerce.repository.VendorRepository;
+import org.mockito.ArgumentCaptor;
 import com.carshop.ecommerce.security.JwtUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +47,12 @@ class AuthServiceTest {
 
     @Mock
     private JwtUtils jwtUtils;
+
+    @Mock
+    private VendorRepository vendorRepository;
+
+    @Mock
+    private VendorService vendorService;
 
     @InjectMocks
     private AuthService authService;
@@ -97,6 +109,116 @@ class AuthServiceTest {
         assertNotNull(res);
         assertEquals("ROLE_CUSTOMER", res.getRole());
         verify(userRepository).save(any(User.class));
+    }
+
+    private VendorRegisterRequest vendorRequest() {
+        VendorRegisterRequest req = new VendorRegisterRequest();
+        req.setUsername("partsco");
+        req.setEmail("parts@shop.com");
+        req.setPassword("pass123");
+        req.setFullName("Parts Owner");
+        req.setPhone("01011112222");
+        req.setStoreName(" Cairo Parts ");
+        req.setStoreNameAr("قطع القاهرة");
+        req.setDescription("Genuine parts");
+        return req;
+    }
+
+    @Test
+    void registerVendor_CreatesPendingVendorAndReturnsVendorToken() {
+        VendorRegisterRequest req = vendorRequest();
+
+        when(userRepository.existsByUsername("partsco")).thenReturn(false);
+        when(userRepository.existsByEmail("parts@shop.com")).thenReturn(false);
+        when(passwordEncoder.encode("pass123")).thenReturn("encoded");
+        when(vendorService.generateUniqueSlug("Cairo Parts")).thenReturn("cairo-parts-2");
+        when(jwtUtils.generateToken("partsco", "ROLE_VENDOR")).thenReturn("vendor.token");
+
+        AuthResponse res = authService.registerVendor(req);
+
+        assertEquals("vendor.token", res.getToken());
+        assertEquals("ROLE_VENDOR", res.getRole());
+        assertEquals("PENDING", res.getVendorStatus());
+
+        ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(userCaptor.capture());
+        assertEquals(Role.ROLE_VENDOR, userCaptor.getValue().getRole());
+        assertEquals("encoded", userCaptor.getValue().getPassword());
+
+        ArgumentCaptor<Vendor> vendorCaptor = ArgumentCaptor.forClass(Vendor.class);
+        verify(vendorRepository).save(vendorCaptor.capture());
+        Vendor saved = vendorCaptor.getValue();
+        assertEquals(VendorStatus.PENDING, saved.getStatus());
+        assertEquals("cairo-parts-2", saved.getSlug());
+        assertEquals("Cairo Parts", saved.getStoreName());
+        assertEquals("قطع القاهرة", saved.getStoreNameAr());
+        assertEquals("Genuine parts", saved.getDescription());
+        assertSame(userCaptor.getValue(), saved.getUser());
+    }
+
+    @Test
+    void registerVendor_DuplicateUsername_ThrowsBadRequest() {
+        when(userRepository.existsByUsername("partsco")).thenReturn(true);
+
+        assertThrows(BadRequestException.class, () -> authService.registerVendor(vendorRequest()));
+        verify(vendorRepository, never()).save(any(Vendor.class));
+    }
+
+    @Test
+    void registerVendor_DuplicateEmail_ThrowsBadRequest() {
+        when(userRepository.existsByUsername("partsco")).thenReturn(false);
+        when(userRepository.existsByEmail("parts@shop.com")).thenReturn(true);
+
+        assertThrows(BadRequestException.class, () -> authService.registerVendor(vendorRequest()));
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void getCurrentUser_Vendor_IncludesVendorProfile() {
+        User vendorUser = new User("partsco", "parts@shop.com", "encoded", "Parts Owner", Role.ROLE_VENDOR);
+        vendorUser.setId(7L);
+        Vendor vendor = new Vendor();
+        vendor.setId(3L);
+        vendor.setUser(vendorUser);
+        vendor.setStoreName("Cairo Parts");
+        vendor.setSlug("cairo-parts");
+        vendor.setStatus(VendorStatus.PENDING);
+
+        when(userRepository.findByUsername("partsco")).thenReturn(Optional.of(vendorUser));
+        when(vendorRepository.findByUserId(7L)).thenReturn(Optional.of(vendor));
+
+        UserDto dto = authService.getCurrentUser("partsco");
+
+        assertNotNull(dto.getVendor());
+        assertEquals("PENDING", dto.getVendor().getStatus());
+        assertEquals("cairo-parts", dto.getVendor().getSlug());
+    }
+
+    @Test
+    void getCurrentUser_NonVendor_HasNoVendorProfile() {
+        when(userRepository.findByUsername("admin")).thenReturn(Optional.of(sampleUser));
+
+        UserDto dto = authService.getCurrentUser("admin");
+
+        assertNull(dto.getVendor());
+        verifyNoInteractions(vendorRepository);
+    }
+
+    @Test
+    void login_Vendor_IncludesVendorStatus() {
+        User vendorUser = new User("partsco", "parts@shop.com", "encoded", "Parts Owner", Role.ROLE_VENDOR);
+        vendorUser.setId(7L);
+        Vendor vendor = new Vendor();
+        vendor.setStatus(VendorStatus.APPROVED);
+
+        when(userRepository.findByUsername("partsco")).thenReturn(Optional.of(vendorUser));
+        when(vendorRepository.findByUserId(7L)).thenReturn(Optional.of(vendor));
+        when(jwtUtils.generateToken("partsco", "ROLE_VENDOR")).thenReturn("t");
+
+        AuthResponse res = authService.login(new AuthRequest("partsco", "pass123"));
+
+        assertEquals("ROLE_VENDOR", res.getRole());
+        assertEquals("APPROVED", res.getVendorStatus());
     }
 
     @Test

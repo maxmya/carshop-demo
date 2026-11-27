@@ -8,6 +8,8 @@ public class AuthResponse {
     private String email;
     private String fullName;
     private String role;
+    // Only populated for ROLE_VENDOR users (PENDING / APPROVED / SUSPENDED); null otherwise.
+    private String vendorStatus;
 
     public AuthResponse() {}
 
@@ -45,4 +47,7 @@ public class AuthResponse {
 
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+
+    public String getVendorStatus() { return vendorStatus; }
+    public void setVendorStatus(String vendorStatus) { this.vendorStatus = vendorStatus; }
 }

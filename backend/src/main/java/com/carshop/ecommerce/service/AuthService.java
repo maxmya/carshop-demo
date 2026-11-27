@@ -4,11 +4,16 @@ import com.carshop.ecommerce.dto.AuthRequest;
 import com.carshop.ecommerce.dto.AuthResponse;
 import com.carshop.ecommerce.dto.RegisterRequest;
 import com.carshop.ecommerce.dto.UserDto;
+import com.carshop.ecommerce.dto.VendorDto;
+import com.carshop.ecommerce.dto.VendorRegisterRequest;
 import com.carshop.ecommerce.entity.Role;
 import com.carshop.ecommerce.entity.User;
+import com.carshop.ecommerce.entity.Vendor;
+import com.carshop.ecommerce.entity.VendorStatus;
 import com.carshop.ecommerce.exception.BadRequestException;
 import com.carshop.ecommerce.exception.UnauthorizedException;
 import com.carshop.ecommerce.repository.UserRepository;
+import com.carshop.ecommerce.repository.VendorRepository;
 import com.carshop.ecommerce.security.JwtUtils;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -26,15 +31,21 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtUtils jwtUtils;
+    private final VendorRepository vendorRepository;
+    private final VendorService vendorService;
 
     public AuthService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        AuthenticationManager authenticationManager,
-                       JwtUtils jwtUtils) {
+                       JwtUtils jwtUtils,
+                       VendorRepository vendorRepository,
+                       VendorService vendorService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtUtils = jwtUtils;
+        this.vendorRepository = vendorRepository;
+        this.vendorService = vendorService;
     }
 
     @Transactional
@@ -50,7 +61,7 @@ public class AuthService {
 
             String token = jwtUtils.generateToken(user.getUsername(), user.getRole().name());
 
-            return new AuthResponse(
+            AuthResponse response = new AuthResponse(
                 token,
                 "Bearer",
                 user.getId(),
@@ -59,6 +70,11 @@ public class AuthService {
                 user.getFullName(),
                 user.getRole().name()
             );
+            if (user.getRole() == Role.ROLE_VENDOR) {
+                vendorRepository.findByUserId(user.getId())
+                    .ifPresent(v -> response.setVendorStatus(v.getStatus().name()));
+            }
+            return response;
         } catch (BadCredentialsException e) {
             throw new UnauthorizedException("Invalid username or password");
         }
@@ -94,6 +110,53 @@ public class AuthService {
             user.getFullName(),
             user.getRole().name()
         );
+    }
+
+    @Transactional
+    public AuthResponse registerVendor(VendorRegisterRequest request) {
+        if (userRepository.existsByUsername(request.getUsername())) {
+            throw new BadRequestException("Username is already in use");
+        }
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new BadRequestException("Email is already registered");
+        }
+
+        String storeName = request.getStoreName().trim();
+        User user = new User(
+            request.getUsername().trim(),
+            request.getEmail().trim(),
+            passwordEncoder.encode(request.getPassword()),
+            request.getFullName() != null && !request.getFullName().isBlank()
+                ? request.getFullName().trim() : request.getUsername(),
+            Role.ROLE_VENDOR
+        );
+        user.setPhone(request.getPhone());
+        userRepository.save(user);
+
+        Vendor vendor = new Vendor();
+        vendor.setUser(user);
+        vendor.setStoreName(storeName);
+        vendor.setStoreNameAr(trimToNull(request.getStoreNameAr()));
+        vendor.setDescription(trimToNull(request.getDescription()));
+        vendor.setPhone(trimToNull(request.getPhone()));
+        vendor.setSlug(vendorService.generateUniqueSlug(storeName));
+        // New stores must be approved by an administrator before they can sell.
+        vendor.setStatus(VendorStatus.PENDING);
+        vendorRepository.save(vendor);
+
+        String token = jwtUtils.generateToken(user.getUsername(), user.getRole().name());
+
+        AuthResponse response = new AuthResponse(
+            token,
+            "Bearer",
+            user.getId(),
+            user.getUsername(),
+            user.getEmail(),
+            user.getFullName(),
+            user.getRole().name()
+        );
+        response.setVendorStatus(vendor.getStatus().name());
+        return response;
     }
 
     @Transactional
@@ -135,7 +198,7 @@ public class AuthService {
         User user = userRepository.findByUsername(username)
             .orElseThrow(() -> new UnauthorizedException("User session not found"));
 
-        return new UserDto(
+        UserDto dto = new UserDto(
             user.getId(),
             user.getUsername(),
             user.getEmail(),
@@ -143,10 +206,24 @@ public class AuthService {
             user.getRole().name(),
             user.getCreatedAt()
         );
+        if (user.getRole() == Role.ROLE_VENDOR) {
+            vendorRepository.findByUserId(user.getId())
+                .map(VendorDto::fromEntity)
+                .ifPresent(dto::setVendor);
+        }
+        return dto;
     }
 
     @Transactional(readOnly = true)
     public boolean hasAnyAdmin() {
         return !userRepository.findByRole(Role.ROLE_ADMIN).isEmpty();
+    }
+
+    private static String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

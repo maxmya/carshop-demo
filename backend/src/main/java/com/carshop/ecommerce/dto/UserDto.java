@@ -9,6 +9,8 @@ public class UserDto {
     private String fullName;
     private String role;
     private LocalDateTime createdAt;
+    // Only populated for ROLE_VENDOR users; null otherwise.
+    private VendorDto vendor;
 
     public UserDto() {}
 
@@ -38,4 +40,7 @@ public class UserDto {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public VendorDto getVendor() { return vendor; }
+    public void setVendor(VendorDto vendor) { this.vendor = vendor; }
 }
