@@ -8,7 +8,7 @@ export interface OrderItem {
   productName: string;
   quantity: number;
   unitPrice: number;
-  subtotal: number;
+  totalPrice: number;
   /** Selling vendor; null/undefined means the house store. */
   vendorId?: number | null;
   vendorName?: string | null;

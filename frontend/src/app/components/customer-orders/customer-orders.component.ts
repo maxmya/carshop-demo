@@ -73,7 +73,7 @@ import { VendorOrderItemStatus } from '../../core/models/vendor.model';
                 </div>
               </div>
               <div class="item-subtotal-col price-tag">
-                <span>{{ item.subtotal | number:'1.2-2' }}</span>
+                <span>{{ item.totalPrice | number:'1.2-2' }}</span>
                 <span class="price-currency">ج.م</span>
               </div>
             </div>

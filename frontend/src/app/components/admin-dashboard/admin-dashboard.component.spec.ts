@@ -148,9 +148,9 @@ describe('AdminDashboardComponent', () => {
       id: 1, orderNumber: 'ORD-1', customerId: 1, customerName: 'A', customerPhone: '1',
       deliveryAddress: 'x', status: 'PENDING', totalAmount: 100, createdAt: '',
       items: [
-        { productName: 'P1', quantity: 1, unitPrice: 10, subtotal: 10, vendorId: 2, vendorName: 'Alex Oils' },
-        { productName: 'P2', quantity: 1, unitPrice: 10, subtotal: 10, vendorId: 2, vendorName: 'Alex Oils' },
-        { productName: 'P3', quantity: 1, unitPrice: 10, subtotal: 10, vendorId: null, vendorName: null }
+        { productName: 'P1', quantity: 1, unitPrice: 10, totalPrice: 10, vendorId: 2, vendorName: 'Alex Oils' },
+        { productName: 'P2', quantity: 1, unitPrice: 10, totalPrice: 10, vendorId: 2, vendorName: 'Alex Oils' },
+        { productName: 'P3', quantity: 1, unitPrice: 10, totalPrice: 10, vendorId: null, vendorName: null }
       ]
     } as Order;
     expect(component.getOrderVendorNames(order)).toEqual(['Alex Oils', component.houseStoreLabel]);

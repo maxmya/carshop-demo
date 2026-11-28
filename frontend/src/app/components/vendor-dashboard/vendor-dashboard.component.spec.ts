@@ -34,16 +34,16 @@ describe('VendorDashboardComponent', () => {
         id: 100, orderNumber: 'ORD-100', customerId: 1, customerName: 'Mona', customerPhone: '0111',
         deliveryAddress: 'Cairo, Nasr City', status: 'PENDING', totalAmount: 900, createdAt: '2026-11-20T10:00:00',
         items: [
-          { id: 1001, productName: 'Oil 5W-30', quantity: 1, unitPrice: 400, subtotal: 400, vendorId: 7, fulfillmentStatus: 'PENDING' },
-          { id: 1002, productName: 'Filter', quantity: 2, unitPrice: 80, subtotal: 160, vendorId: 7, fulfillmentStatus: 'DELIVERED' },
-          { id: 1003, productName: 'Other vendor tyre', quantity: 1, unitPrice: 340, subtotal: 340, vendorId: 9, fulfillmentStatus: 'PENDING' }
+          { id: 1001, productName: 'Oil 5W-30', quantity: 1, unitPrice: 400, totalPrice: 400, vendorId: 7, fulfillmentStatus: 'PENDING' },
+          { id: 1002, productName: 'Filter', quantity: 2, unitPrice: 80, totalPrice: 160, vendorId: 7, fulfillmentStatus: 'DELIVERED' },
+          { id: 1003, productName: 'Other vendor tyre', quantity: 1, unitPrice: 340, totalPrice: 340, vendorId: 9, fulfillmentStatus: 'PENDING' }
         ]
       },
       {
         id: 101, orderNumber: 'ORD-101', customerId: 2, customerName: 'Omar', customerPhone: '0122',
         deliveryAddress: 'Giza', status: 'COMPLETED', totalAmount: 800, createdAt: '2026-11-21T10:00:00',
         items: [
-          { id: 1004, productName: 'Oil 5W-30', quantity: 2, unitPrice: 400, subtotal: 800, vendorId: 7, fulfillmentStatus: 'DELIVERED' }
+          { id: 1004, productName: 'Oil 5W-30', quantity: 2, unitPrice: 400, totalPrice: 800, vendorId: 7, fulfillmentStatus: 'DELIVERED' }
         ]
       }
     ];

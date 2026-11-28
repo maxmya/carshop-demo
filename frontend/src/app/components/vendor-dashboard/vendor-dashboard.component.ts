@@ -304,7 +304,7 @@ type VendorTab = 'profile' | 'products' | 'orders' | 'stats';
                 <tr *ngFor="let item of getMyItems(order)" class="order-item-row">
                   <td>{{ item.productName }}</td>
                   <td class="mono">{{ item.quantity }}</td>
-                  <td class="mono">{{ item.subtotal | number:'1.0-2' }}</td>
+                  <td class="mono">{{ item.totalPrice | number:'1.0-2' }}</td>
                   <td>
                     <select
                       class="form-control item-status-select"
@@ -1043,7 +1043,7 @@ export class VendorDashboardComponent implements OnInit {
   }
 
   getOrderVendorTotal(order: Order): number {
-    return this.getMyItems(order).reduce((sum, i) => sum + (i.subtotal || 0), 0);
+    return this.getMyItems(order).reduce((sum, i) => sum + (i.totalPrice || 0), 0);
   }
 
   updateItemStatus(order: Order, item: OrderItem, status: VendorOrderItemStatus): void {
@@ -1082,7 +1082,7 @@ export class VendorDashboardComponent implements OnInit {
   getDeliveredRevenue(): number {
     return this.allMyItems()
       .filter(i => i.fulfillmentStatus === 'DELIVERED')
-      .reduce((sum, i) => sum + (i.subtotal || 0), 0);
+      .reduce((sum, i) => sum + (i.totalPrice || 0), 0);
   }
 
   // --- Labels ---

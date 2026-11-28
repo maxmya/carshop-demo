@@ -929,7 +929,7 @@ import { CustomerSummary, CustomerOverview, AdminVehicleSummary } from '../../co
                     <td class="font-sm">{{ item.vendorName || houseStoreLabel }}</td>
                     <td>{{ item.unitPrice }} ج.م</td>
                     <td>{{ item.quantity }}</td>
-                    <td class="price-val">{{ item.subtotal }} ج.م</td>
+                    <td class="price-val">{{ item.totalPrice }} ج.م</td>
                   </tr>
                 </tbody>
               </table>

@@ -60,6 +60,9 @@ public class SecurityConfig {
             .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                // Servlet error dispatch must stay open, otherwise a 403 from the rules
+                // below is re-dispatched to /error and surfaces as a misleading 401
+                .requestMatchers("/error").permitAll()
                 // Public auth & info endpoints
                 .requestMatchers("/api/auth/**").permitAll()
                 // Public catalog inspection
