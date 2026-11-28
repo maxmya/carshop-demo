@@ -91,6 +91,21 @@ public class ProductService {
             .collect(Collectors.toList());
     }
 
+    /** Default stock level at which a product shows up in the low-stock report. */
+    public static final int DEFAULT_LOW_STOCK_THRESHOLD = 5;
+
+    /** Active products whose stock is at or below {@code threshold}, lowest stock first. */
+    @Transactional(readOnly = true)
+    public List<ProductDto> getLowStockProducts(Integer threshold) {
+        int limit = threshold == null ? DEFAULT_LOW_STOCK_THRESHOLD : threshold;
+        if (limit < 0) {
+            throw new BadRequestException("Threshold must be zero or more");
+        }
+        return productRepository.findByIsActiveTrueAndStockQuantityLessThanEqualOrderByStockQuantityAsc(limit).stream()
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
+    }
+
     @Transactional
     public ProductDto createProduct(ProductRequest request) {
         Category category = findCategory(request.getCategoryId());

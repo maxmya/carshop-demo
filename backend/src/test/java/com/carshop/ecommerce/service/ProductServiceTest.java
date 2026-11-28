@@ -80,6 +80,24 @@ class ProductServiceTest {
     }
 
     @Test
+    void getLowStockProducts_UsesDefaultThreshold() {
+        product.setStockQuantity(2);
+        when(productRepository.findByIsActiveTrueAndStockQuantityLessThanEqualOrderByStockQuantityAsc(5))
+            .thenReturn(List.of(product));
+
+        List<ProductDto> list = productService.getLowStockProducts(null);
+
+        assertEquals(1, list.size());
+        assertEquals(Integer.valueOf(2), list.get(0).getStockQuantity());
+    }
+
+    @Test
+    void getLowStockProducts_RejectsNegativeThreshold() {
+        assertThrows(BadRequestException.class, () -> productService.getLowStockProducts(-1));
+        verifyNoInteractions(productRepository);
+    }
+
+    @Test
     void getAllProductsAdmin_ReturnsAll() {
         when(productRepository.findAll()).thenReturn(List.of(product));
 
