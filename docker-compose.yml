@@ -1,7 +1,6 @@
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: carshop-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-autoparts_db}
@@ -24,7 +23,6 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: carshop-backend
     restart: unless-stopped
     depends_on:
       postgres:
@@ -49,7 +47,6 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: carshop-frontend
     restart: unless-stopped
     depends_on:
       - backend
