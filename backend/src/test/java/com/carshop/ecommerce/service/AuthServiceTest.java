@@ -111,6 +111,37 @@ class AuthServiceTest {
         verify(userRepository).save(any(User.class));
     }
 
+    @Test
+    void registerCustomer_SelfAssignedVendorRole_ThrowsBadRequest() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("sneaky");
+        req.setEmail("sneaky@test.com");
+        req.setPassword("pass123");
+        req.setRole("ROLE_VENDOR");
+
+        assertThrows(BadRequestException.class, () -> authService.registerCustomer(req));
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void registerCustomer_SelfAssignedAdminRole_CreatesCustomer() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("sneaky");
+        req.setEmail("sneaky@test.com");
+        req.setPassword("pass123");
+        req.setRole("ROLE_ADMIN");
+
+        when(passwordEncoder.encode("pass123")).thenReturn("encoded");
+        when(jwtUtils.generateToken("sneaky", "ROLE_CUSTOMER")).thenReturn("token");
+
+        AuthResponse res = authService.registerCustomer(req);
+
+        assertEquals("ROLE_CUSTOMER", res.getRole());
+        ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(userCaptor.capture());
+        assertEquals(Role.ROLE_CUSTOMER, userCaptor.getValue().getRole());
+    }
+
     private VendorRegisterRequest vendorRequest() {
         VendorRegisterRequest req = new VendorRegisterRequest();
         req.setUsername("partsco");

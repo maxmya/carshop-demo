@@ -82,6 +82,12 @@ public class AuthService {
 
     @Transactional
     public AuthResponse registerCustomer(RegisterRequest request) {
+        // Vendors must sign up through /api/auth/register-vendor so a Vendor profile is created with them.
+        // Any other requested role (including ROLE_ADMIN) is ignored: this endpoint only creates customers.
+        String requestedRole = request.getRole() != null ? request.getRole().trim() : "";
+        if (requestedRole.equalsIgnoreCase(Role.ROLE_VENDOR.name()) || requestedRole.equalsIgnoreCase("VENDOR")) {
+            throw new BadRequestException("Vendor accounts must be registered through /api/auth/register-vendor");
+        }
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new BadRequestException("Username is already in use");
         }
