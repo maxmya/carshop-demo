@@ -112,6 +112,13 @@ public class ProductController {
         return ResponseEntity.ok(ApiResponse.ok("Admin product catalog", productService.getAllProductsAdmin()));
     }
 
+    @GetMapping("/admin/products/low-stock")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<List<ProductDto>>> getLowStockProducts(
+            @RequestParam(value = "threshold", required = false) Integer threshold) {
+        return ResponseEntity.ok(ApiResponse.ok("Low-stock products", productService.getLowStockProducts(threshold)));
+    }
+
     @PostMapping("/products")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<ProductDto>> createProduct(@Valid @RequestBody ProductRequest request) {
