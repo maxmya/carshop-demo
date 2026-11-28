@@ -88,7 +88,12 @@ public class AuthService {
         if (requestedRole.equalsIgnoreCase(Role.ROLE_VENDOR.name()) || requestedRole.equalsIgnoreCase("VENDOR")) {
             throw new BadRequestException("Vendor accounts must be registered through /api/auth/register-vendor");
         }
-        if (userRepository.existsByUsername(request.getUsername())) {
+        String username = request.getUsername() == null ? "" : request.getUsername().trim();
+        if (username.isEmpty()) {
+            throw new BadRequestException("Username is required");
+        }
+        // Check the trimmed name: " admin" must not slip past the check for "admin".
+        if (userRepository.existsByUsername(username)) {
             throw new BadRequestException("Username is already in use");
         }
         if (userRepository.existsByEmail(request.getEmail())) {
@@ -96,7 +101,7 @@ public class AuthService {
         }
 
         User user = new User(
-            request.getUsername().trim(),
+            username,
             request.getEmail().trim(),
             passwordEncoder.encode(request.getPassword()),
             request.getFullName() != null ? request.getFullName().trim() : request.getUsername(),
