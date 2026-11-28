@@ -25,6 +25,24 @@ describe('ProductService', () => {
     httpMock.verify();
   });
 
+  it('should fetch low-stock products with a threshold', () => {
+    service.getLowStockProducts(3).subscribe(res => {
+      expect(res.data[0].stockQuantity).toBe(1);
+    });
+
+    const req = httpMock.expectOne(r => r.url === 'http://localhost:8080/api/admin/products/low-stock');
+    expect(req.request.params.get('threshold')).toBe('3');
+    req.flush({ success: true, message: 'Low-stock products', data: [{ id: 2, name: 'Air Filter', price: 250, stockQuantity: 1, isActive: true }] });
+  });
+
+  it('should fetch low-stock products with the server default', () => {
+    service.getLowStockProducts().subscribe();
+
+    const req = httpMock.expectOne(r => r.url === 'http://localhost:8080/api/admin/products/low-stock');
+    expect(req.request.params.has('threshold')).toBe(false);
+    req.flush({ success: true, message: 'Low-stock products', data: [] });
+  });
+
   it('should fetch active products', () => {
     const mockProducts: Product[] = [
       { id: 1, name: 'Brake Disc', price: 1500, stockQuantity: 5, isActive: true }

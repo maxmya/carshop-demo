@@ -23,6 +23,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByVendorIdAndIsActiveTrue(Long vendorId);
     long countByVendorId(Long vendorId);
 
+    // Inventory: active products at or below a stock threshold, lowest first
+    List<Product> findByIsActiveTrueAndStockQuantityLessThanEqualOrderByStockQuantityAsc(Integer threshold);
+
     @Query("SELECT p FROM Product p WHERE p.isActive = true AND " +
            "(LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
            "LOWER(p.nameAr) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
