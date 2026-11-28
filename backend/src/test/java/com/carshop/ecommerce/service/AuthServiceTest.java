@@ -31,6 +31,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -109,6 +110,30 @@ class AuthServiceTest {
         assertNotNull(res);
         assertEquals("ROLE_CUSTOMER", res.getRole());
         verify(userRepository).save(any(User.class));
+    }
+
+    @Test
+    void registerCustomer_PaddedExistingUsername_ThrowsBadRequest() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("  admin ");
+        req.setEmail("other@test.com");
+        req.setPassword("pass123");
+
+        when(userRepository.existsByUsername("admin")).thenReturn(true);
+
+        assertThrows(BadRequestException.class, () -> authService.registerCustomer(req));
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void registerCustomer_BlankUsername_ThrowsBadRequest() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("   ");
+        req.setEmail("blank@test.com");
+        req.setPassword("pass123");
+
+        assertThrows(BadRequestException.class, () -> authService.registerCustomer(req));
+        verify(userRepository, never()).existsByUsername(anyString());
     }
 
     @Test
