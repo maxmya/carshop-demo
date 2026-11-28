@@ -10,3 +10,9 @@ frontend/node_modules/
 .vscode/
 .DS_Store
 *.log
+
+# Local environment and tool state
+.env
+.angular/
+.workbench/
+frontend/.angular/
