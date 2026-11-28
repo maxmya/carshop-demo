@@ -3,25 +3,28 @@ import { CommonModule } from '@angular/common';
 import { CartService } from '../../core/services/cart.service';
 import { AuthService } from '../../core/services/auth.service';
 
+export type AppTab = 'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin' | 'vendor';
+
 @Component({
   selector: 'app-navbar',
   standalone: true,
   imports: [CommonModule],
   template: `
-    <header class="navbar" [class.admin-mode-bar]="currentTab === 'admin'">
+    <header class="navbar" [class.admin-mode-bar]="isPortalTab">
       <div class="container nav-inner">
         <!-- Brand Logo & Name Placeholder -->
-        <div class="nav-brand" (click)="selectTab(currentTab === 'admin' ? 'admin' : 'catalog')">
+        <div class="nav-brand" (click)="selectTab(isPortalTab ? currentTab : 'catalog')">
           <div class="brand-badge">[LOGO]</div>
           <div class="brand-text">
             <span class="brand-title">مركز وقطع غيار السيارات</span>
-            <span class="brand-sub" *ngIf="currentTab !== 'admin'">قطع غيار وزيوت وصيانة سيارات</span>
+            <span class="brand-sub" *ngIf="!isPortalTab">قطع غيار وزيوت وصيانة سيارات</span>
             <span class="brand-sub admin-sub-badge" *ngIf="currentTab === 'admin'">لوحة تحكم وإدارة المتجر</span>
+            <span class="brand-sub admin-sub-badge" *ngIf="currentTab === 'vendor'">بوابة التجار - Vendor Portal</span>
           </div>
         </div>
 
         <!-- Navigation Links: ONLY rendered in Customer Mode -->
-        <nav class="nav-links" *ngIf="currentTab !== 'admin'">
+        <nav class="nav-links" *ngIf="!isPortalTab">
           <button
             type="button"
             class="nav-link"
@@ -61,11 +64,16 @@ import { AuthService } from '../../core/services/auth.service';
           <span class="admin-indicator-pill">⚙️ بيئة الإدارة والعمليات الداخلية</span>
         </div>
 
+        <!-- Vendor Mode Center Label -->
+        <div class="admin-mode-indicator vendor-mode-indicator" *ngIf="currentTab === 'vendor'">
+          <span class="admin-indicator-pill">🏪 بوابة التاجر - إدارة متجري</span>
+        </div>
+
         <!-- Right / Action Controls -->
         <div class="nav-actions">
           <!-- In Customer Mode: Show Admin Portal Link if Admin -->
           <button
-            *ngIf="currentTab !== 'admin' && authService.isAdmin()"
+            *ngIf="!isPortalTab && authService.isAdmin()"
             type="button"
             class="portal-btn"
             (click)="selectTab('admin')"
@@ -73,9 +81,19 @@ import { AuthService } from '../../core/services/auth.service';
             ⚙️ لوحة الإدارة
           </button>
 
-          <!-- In Admin Mode: Show Return to Storefront preview button -->
+          <!-- In Customer Mode: Show Vendor Portal Link if Vendor -->
           <button
-            *ngIf="currentTab === 'admin'"
+            *ngIf="!isPortalTab && authService.isVendor()"
+            type="button"
+            class="portal-btn vendor-portal-btn"
+            (click)="selectTab('vendor')"
+          >
+            🏪 بوابة التاجر
+          </button>
+
+          <!-- In Admin / Vendor Mode: Show Return to Storefront preview button -->
+          <button
+            *ngIf="isPortalTab"
             type="button"
             class="btn btn-secondary btn-sm"
             (click)="selectTab('catalog')"
@@ -85,7 +103,7 @@ import { AuthService } from '../../core/services/auth.service';
 
           <!-- Shopping Cart Trigger (COD) - ONLY shown in customer mode -->
           <button
-            *ngIf="currentTab !== 'admin'"
+            *ngIf="!isPortalTab"
             type="button"
             class="cart-btn"
             (click)="cartService.openCart()"
@@ -304,14 +322,19 @@ import { AuthService } from '../../core/services/auth.service';
   `]
 })
 export class NavbarComponent {
-  @Input() currentTab: 'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin' = 'catalog';
-  @Output() viewChange = new EventEmitter<'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin'>();
+  @Input() currentTab: AppTab = 'catalog';
+  @Output() viewChange = new EventEmitter<AppTab>();
   @Output() openAuth = new EventEmitter<void>();
 
   cartService = inject(CartService);
   authService = inject(AuthService);
 
-  selectTab(tab: 'catalog' | 'vehicles' | 'maintenance' | 'orders' | 'admin'): void {
+  /** Admin and vendor portals hide the customer storefront chrome (nav links, cart). */
+  get isPortalTab(): boolean {
+    return this.currentTab === 'admin' || this.currentTab === 'vendor';
+  }
+
+  selectTab(tab: AppTab): void {
     this.currentTab = tab;
     this.viewChange.emit(tab);
   }

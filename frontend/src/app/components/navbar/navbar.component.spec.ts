@@ -61,4 +61,58 @@ describe('NavbarComponent', () => {
     expect(component.currentTab).toBe('orders');
     expect(spy).toHaveBeenCalledWith('orders');
   });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  function loginAs(role: string): void {
+    localStorage.setItem('auth_user', JSON.stringify({ id: 9, username: 'u', role, email: 'u@shop.local' }));
+    localStorage.setItem('auth_token', 'mock-token');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [NavbarComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()]
+    });
+    fixture = TestBed.createComponent(NavbarComponent);
+    component = fixture.componentInstance;
+    authService = TestBed.inject(AuthService);
+    fixture.detectChanges();
+  }
+
+  it('should show the vendor portal entry for vendors and navigate to the vendor tab', () => {
+    loginAs('ROLE_VENDOR');
+    expect(authService.isVendor()).toBe(true);
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const vendorBtn = compiled.querySelector('.vendor-portal-btn') as HTMLButtonElement;
+    expect(vendorBtn).toBeTruthy();
+
+    const spy = vi.spyOn(component.viewChange, 'emit');
+    vendorBtn.click();
+    expect(spy).toHaveBeenCalledWith('vendor');
+  });
+
+  it('should not show the vendor portal entry for customers', () => {
+    loginAs('ROLE_CUSTOMER');
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.vendor-portal-btn')).toBeNull();
+  });
+
+  it('should not show the vendor portal entry for anonymous users', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.vendor-portal-btn')).toBeNull();
+  });
+
+  it('should hide customer navigation links and cart button when currentTab is vendor', () => {
+    loginAs('ROLE_VENDOR');
+    fixture.componentRef.setInput('currentTab', 'vendor');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.nav-links')).toBeNull();
+    expect(compiled.querySelector('.cart-btn')).toBeNull();
+    expect(compiled.querySelector('.vendor-portal-btn')).toBeNull();
+    expect(compiled.querySelector('.vendor-mode-indicator')).toBeTruthy();
+  });
 });
