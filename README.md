@@ -1,5 +1,11 @@
 # Automotive Spare Parts E-Commerce & Workshop Management System
 
+## Running without Docker
+
+1. Start PostgreSQL 17 and create `autoparts_db`.
+2. `cd backend && mvn spring-boot:run`
+3. `cd frontend && npm ci && npm start`, then open http://localhost:4200
+
 ## Architectural Reference and Technical Documentation
 
 ---
