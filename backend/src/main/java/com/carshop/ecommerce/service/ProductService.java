@@ -92,7 +92,7 @@ public class ProductService {
     }
 
     /** Default stock level at which a product shows up in the low-stock report. */
-    public static final int DEFAULT_LOW_STOCK_THRESHOLD = 5;
+    public static final int DEFAULT_LOW_STOCK_THRESHOLD = 3;
 
     /** Active products whose stock is at or below {@code threshold}, lowest stock first. */
     @Transactional(readOnly = true)

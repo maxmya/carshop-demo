@@ -32,6 +32,9 @@ public class AdminVendorController {
         return ResponseEntity.ok(ApiResponse.ok("Vendors fetched successfully", vendors));
     }
 
+/**
+ * Returns one vendor by its id.
+ */
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<AdminVendorSummaryDto>> getVendor(@PathVariable Long id) {
         AdminVendorSummaryDto vendor = adminVendorService.getVendor(id);
@@ -45,6 +48,11 @@ public class AdminVendorController {
         return ResponseEntity.ok(ApiResponse.ok("Vendor status updated to " + vendor.getStatus(), vendor));
     }
 
+/**
+ * Converts a status string from the request into a VendorStatus.
+ * A blank or missing value returns null, which means no filter.
+ * An unknown value throws a BadRequestException.
+ */
     private VendorStatus parseStatus(String status) {
         if (status == null || status.isBlank()) {
             return null;

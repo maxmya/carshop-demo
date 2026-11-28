@@ -1,4 +1,4 @@
-import { stockLevel, stockLevelLabel } from './stock-level';
+import { stockLabel, stockLevel, stockLevelLabel } from './stock-level';
 
 describe('stockLevel', () => {
   it('reads zero, negative and missing stock as out', () => {
@@ -14,5 +14,13 @@ describe('stockLevel', () => {
 
   it('labels each level in Arabic', () => {
     expect(stockLevelLabel('low')).toBe('مخزون منخفض');
+  });
+});
+
+describe('stockLabel', () => {
+  it('labels each level in English', () => {
+    expect(stockLabel('out')).toBe('Out of stock');
+    expect(stockLabel('low')).toBe('Low stock');
+    expect(stockLabel('ok')).toBe('In stock');
   });
 });

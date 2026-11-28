@@ -20,3 +20,15 @@ export function stockLevelLabel(level: StockLevel): string {
       return 'متوفر';
   }
 }
+
+/** English label for a stock level. */
+export function stockLabel(level: StockLevel): string {
+  switch (level) {
+    case 'out':
+      return 'Out of stock';
+    case 'low':
+      return 'Low stock';
+    default:
+      return 'In stock';
+  }
+}
