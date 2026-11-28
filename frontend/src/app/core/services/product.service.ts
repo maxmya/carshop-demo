@@ -52,6 +52,15 @@ export class ProductService {
     return this.http.get<ApiResponse<Product[]>>(`${this.apiUrl}/admin/products`);
   }
 
+  /** Active products at or below `threshold` in stock, lowest first (admin only). */
+  getLowStockProducts(threshold?: number): Observable<ApiResponse<Product[]>> {
+    let params = new HttpParams();
+    if (threshold !== undefined) {
+      params = params.set('threshold', threshold);
+    }
+    return this.http.get<ApiResponse<Product[]>>(`${this.apiUrl}/admin/products/low-stock`, { params });
+  }
+
   getAllCategoriesAdmin(): Observable<ApiResponse<Category[]>> {
     return this.http.get<ApiResponse<Category[]>>(`${this.apiUrl}/admin/categories`);
   }
