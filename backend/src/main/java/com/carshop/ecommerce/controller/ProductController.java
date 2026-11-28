@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 
@@ -52,6 +53,56 @@ public class ProductController {
     @GetMapping("/products/oils")
     public ResponseEntity<ApiResponse<List<ProductDto>>> getActiveOilProducts() {
         return ResponseEntity.ok(ApiResponse.ok("Oil products fetched", productService.getActiveOilProducts()));
+    }
+
+    @GetMapping("/products/vendor/{vendorId}")
+    public ResponseEntity<ApiResponse<List<ProductDto>>> getProductsByVendor(@PathVariable Long vendorId) {
+        return ResponseEntity.ok(ApiResponse.ok("Vendor products fetched", productService.getActiveProductsByVendor(vendorId)));
+    }
+
+    // --- Vendor Self-Service Endpoints (own products only) ---
+    @GetMapping("/vendor/products")
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<ApiResponse<List<ProductDto>>> getVendorProducts(Principal principal) {
+        return ResponseEntity.ok(ApiResponse.ok("Vendor product catalog", productService.getVendorProducts(principal.getName())));
+    }
+
+    @PostMapping("/vendor/products")
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<ApiResponse<ProductDto>> createVendorProduct(@Valid @RequestBody ProductRequest request, Principal principal) {
+        ProductDto created = productService.createVendorProduct(principal.getName(), request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(ApiResponse.created("Product created successfully", created));
+    }
+
+    @PutMapping("/vendor/products/{id}")
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<ApiResponse<ProductDto>> updateVendorProduct(@PathVariable Long id, @Valid @RequestBody ProductRequest request, Principal principal) {
+        ProductDto updated = productService.updateVendorProduct(principal.getName(), id, request);
+        return ResponseEntity.ok(ApiResponse.ok("Product updated successfully", updated));
+    }
+
+    @PatchMapping("/vendor/products/{id}/stock")
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<ApiResponse<ProductDto>> updateVendorStock(@PathVariable Long id, @RequestBody Map<String, Integer> payload, Principal principal) {
+        Integer quantity = payload.get("quantity");
+        ProductDto updated = productService.updateVendorStock(principal.getName(), id, quantity != null ? quantity : 0);
+        return ResponseEntity.ok(ApiResponse.ok("Stock updated successfully", updated));
+    }
+
+    @PatchMapping("/vendor/products/{id}/status")
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<ApiResponse<ProductDto>> toggleVendorActive(@PathVariable Long id, @RequestBody Map<String, Boolean> payload, Principal principal) {
+        Boolean isActive = payload.get("isActive");
+        ProductDto updated = productService.toggleVendorActive(principal.getName(), id, isActive != null ? isActive : true);
+        return ResponseEntity.ok(ApiResponse.ok("Product status updated successfully", updated));
+    }
+
+    @DeleteMapping("/vendor/products/{id}")
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<ApiResponse<Void>> deleteVendorProduct(@PathVariable Long id, Principal principal) {
+        productService.deleteVendorProduct(principal.getName(), id);
+        return ResponseEntity.ok(ApiResponse.ok("Product deleted successfully", null));
     }
 
     // --- Admin Protected Endpoints ---

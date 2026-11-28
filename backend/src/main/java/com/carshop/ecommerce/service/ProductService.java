@@ -4,10 +4,14 @@ import com.carshop.ecommerce.dto.ProductDto;
 import com.carshop.ecommerce.dto.ProductRequest;
 import com.carshop.ecommerce.entity.Category;
 import com.carshop.ecommerce.entity.Product;
+import com.carshop.ecommerce.entity.Vendor;
+import com.carshop.ecommerce.entity.VendorStatus;
 import com.carshop.ecommerce.exception.BadRequestException;
 import com.carshop.ecommerce.exception.ResourceNotFoundException;
 import com.carshop.ecommerce.repository.CategoryRepository;
 import com.carshop.ecommerce.repository.ProductRepository;
+import com.carshop.ecommerce.repository.VendorRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,18 +23,66 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final VendorRepository vendorRepository;
 
-    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
+    public ProductService(ProductRepository productRepository,
+                          CategoryRepository categoryRepository,
+                          VendorRepository vendorRepository) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
+        this.vendorRepository = vendorRepository;
     }
+
+    // --- Public catalog (house products + products of APPROVED vendors only) ---
 
     @Transactional(readOnly = true)
     public List<ProductDto> getActiveProducts() {
-        return productRepository.findByIsActiveTrue().stream()
+        return toPublicDtos(productRepository.findByIsActiveTrue());
+    }
+
+    @Transactional(readOnly = true)
+    public ProductDto getProductById(Long id) {
+        Product product = productRepository.findById(id)
+            .filter(this::isPubliclyVisible)
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
+        return mapToDto(product);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductDto> getActiveProductsByCategory(Long categoryId) {
+        return toPublicDtos(productRepository.findByCategoryIdAndIsActiveTrue(categoryId));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductDto> getFeaturedProducts() {
+        return toPublicDtos(productRepository.findByFeaturedTrueAndIsActiveTrue());
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductDto> getActiveOilProducts() {
+        return toPublicDtos(productRepository.findByIsOilTrueAndIsActiveTrue());
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductDto> searchActiveProducts(String query) {
+        if (query == null || query.trim().isEmpty()) {
+            return getActiveProducts();
+        }
+        return toPublicDtos(productRepository.searchActiveProducts(query.trim()));
+    }
+
+    /** Public storefront of a single vendor; 404 unless the vendor exists and is APPROVED. */
+    @Transactional(readOnly = true)
+    public List<ProductDto> getActiveProductsByVendor(Long vendorId) {
+        vendorRepository.findById(vendorId)
+            .filter(v -> v.getStatus() == VendorStatus.APPROVED)
+            .orElseThrow(() -> new ResourceNotFoundException("Vendor not found with ID: " + vendorId));
+        return productRepository.findByVendorIdAndIsActiveTrue(vendorId).stream()
             .map(this::mapToDto)
             .collect(Collectors.toList());
     }
+
+    // --- Admin ---
 
     @Transactional(readOnly = true)
     public List<ProductDto> getAllProductsAdmin() {
@@ -39,75 +91,39 @@ public class ProductService {
             .collect(Collectors.toList());
     }
 
-    @Transactional(readOnly = true)
-    public ProductDto getProductById(Long id) {
-        Product product = productRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
-        return mapToDto(product);
-    }
-
-    @Transactional(readOnly = true)
-    public List<ProductDto> getActiveProductsByCategory(Long categoryId) {
-        return productRepository.findByCategoryIdAndIsActiveTrue(categoryId).stream()
-            .map(this::mapToDto)
-            .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
-    public List<ProductDto> getFeaturedProducts() {
-        return productRepository.findByFeaturedTrueAndIsActiveTrue().stream()
-            .map(this::mapToDto)
-            .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
-    public List<ProductDto> getActiveOilProducts() {
-        return productRepository.findByIsOilTrueAndIsActiveTrue().stream()
-            .map(this::mapToDto)
-            .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
-    public List<ProductDto> searchActiveProducts(String query) {
-        if (query == null || query.trim().isEmpty()) {
-            return getActiveProducts();
-        }
-        return productRepository.searchActiveProducts(query.trim()).stream()
-            .map(this::mapToDto)
-            .collect(Collectors.toList());
-    }
-
     @Transactional
     public ProductDto createProduct(ProductRequest request) {
-        Category category = categoryRepository.findById(request.getCategoryId())
-            .orElseThrow(() -> new ResourceNotFoundException("Category not found with ID: " + request.getCategoryId()));
+        Category category = findCategory(request.getCategoryId());
 
         Product product = new Product();
         populateProductFromRequest(product, request, category);
+        product.setFeatured(request.getFeatured() != null ? request.getFeatured() : false);
+        if (request.getVendorId() != null) {
+            product.setVendor(findVendor(request.getVendorId()));
+        }
 
         return mapToDto(productRepository.save(product));
     }
 
     @Transactional
     public ProductDto updateProduct(Long id, ProductRequest request) {
-        Product product = productRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
-
-        Category category = categoryRepository.findById(request.getCategoryId())
-            .orElseThrow(() -> new ResourceNotFoundException("Category not found with ID: " + request.getCategoryId()));
+        Product product = findProduct(id);
+        Category category = findCategory(request.getCategoryId());
 
         populateProductFromRequest(product, request, category);
+        product.setFeatured(request.getFeatured() != null ? request.getFeatured() : false);
+        // A null vendorId keeps the current owner, so existing admin clients do not detach vendors.
+        if (request.getVendorId() != null) {
+            product.setVendor(findVendor(request.getVendorId()));
+        }
 
         return mapToDto(productRepository.save(product));
     }
 
     @Transactional
     public ProductDto updateStock(Long id, Integer quantity) {
-        if (quantity < 0) {
-            throw new BadRequestException("Stock quantity cannot be negative");
-        }
-        Product product = productRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
+        validateStock(quantity);
+        Product product = findProduct(id);
 
         product.setStockQuantity(quantity);
         return mapToDto(productRepository.save(product));
@@ -115,8 +131,7 @@ public class ProductService {
 
     @Transactional
     public ProductDto toggleActive(Long id, Boolean isActive) {
-        Product product = productRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
+        Product product = findProduct(id);
 
         product.setIsActive(isActive);
         return mapToDto(productRepository.save(product));
@@ -124,9 +139,117 @@ public class ProductService {
 
     @Transactional
     public void deleteProduct(Long id) {
-        Product product = productRepository.findById(id)
+        productRepository.delete(findProduct(id));
+    }
+
+    // --- Vendor self-service (own products only, APPROVED vendors only) ---
+
+    @Transactional(readOnly = true)
+    public List<ProductDto> getVendorProducts(String username) {
+        Vendor vendor = requireApprovedVendor(username);
+        return productRepository.findByVendorIdOrderByCreatedAtDesc(vendor.getId()).stream()
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public ProductDto createVendorProduct(String username, ProductRequest request) {
+        Vendor vendor = requireApprovedVendor(username);
+        Category category = findCategory(request.getCategoryId());
+
+        Product product = new Product();
+        populateProductFromRequest(product, request, category);
+        product.setFeatured(false); // featuring is an admin decision
+        product.setVendor(vendor);
+
+        return mapToDto(productRepository.save(product));
+    }
+
+    @Transactional
+    public ProductDto updateVendorProduct(String username, Long id, ProductRequest request) {
+        Vendor vendor = requireApprovedVendor(username);
+        Product product = findVendorProduct(vendor, id);
+        Category category = findCategory(request.getCategoryId());
+
+        // featured and vendor are intentionally left untouched
+        populateProductFromRequest(product, request, category);
+
+        return mapToDto(productRepository.save(product));
+    }
+
+    @Transactional
+    public ProductDto updateVendorStock(String username, Long id, Integer quantity) {
+        validateStock(quantity);
+        Vendor vendor = requireApprovedVendor(username);
+        Product product = findVendorProduct(vendor, id);
+
+        product.setStockQuantity(quantity);
+        return mapToDto(productRepository.save(product));
+    }
+
+    @Transactional
+    public ProductDto toggleVendorActive(String username, Long id, Boolean isActive) {
+        Vendor vendor = requireApprovedVendor(username);
+        Product product = findVendorProduct(vendor, id);
+
+        product.setIsActive(isActive);
+        return mapToDto(productRepository.save(product));
+    }
+
+    @Transactional
+    public void deleteVendorProduct(String username, Long id) {
+        Vendor vendor = requireApprovedVendor(username);
+        productRepository.delete(findVendorProduct(vendor, id));
+    }
+
+    // --- Helpers ---
+
+    private Vendor requireApprovedVendor(String username) {
+        Vendor vendor = vendorRepository.findByUserUsername(username)
+            .orElseThrow(() -> new AccessDeniedException("No vendor account is linked to this user"));
+        if (vendor.getStatus() != VendorStatus.APPROVED) {
+            throw new AccessDeniedException("Vendor account is not approved (status: " + vendor.getStatus() + ")");
+        }
+        return vendor;
+    }
+
+    /** Looks up a product owned by the vendor; other vendors' and house products are reported as not found. */
+    private Product findVendorProduct(Vendor vendor, Long id) {
+        return productRepository.findByIdAndVendorId(id, vendor.getId())
             .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
-        productRepository.delete(product);
+    }
+
+    private Product findProduct(Long id) {
+        return productRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
+    }
+
+    private Category findCategory(Long categoryId) {
+        return categoryRepository.findById(categoryId)
+            .orElseThrow(() -> new ResourceNotFoundException("Category not found with ID: " + categoryId));
+    }
+
+    private Vendor findVendor(Long vendorId) {
+        return vendorRepository.findById(vendorId)
+            .orElseThrow(() -> new ResourceNotFoundException("Vendor not found with ID: " + vendorId));
+    }
+
+    private void validateStock(Integer quantity) {
+        if (quantity == null || quantity < 0) {
+            throw new BadRequestException("Stock quantity cannot be negative");
+        }
+    }
+
+    private boolean isPubliclyVisible(Product product) {
+        Vendor vendor = product.getVendor();
+        return vendor == null || vendor.getStatus() == VendorStatus.APPROVED;
+    }
+
+    private List<ProductDto> toPublicDtos(List<Product> products) {
+        return products.stream()
+            .filter(this::isPubliclyVisible)
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
     }
 
     private void populateProductFromRequest(Product product, ProductRequest request, Category category) {
@@ -144,7 +267,6 @@ public class ProductService {
         product.setIsOil(request.getIsOil() != null ? request.getIsOil() : false);
         product.setOilViscosity(request.getOilViscosity());
         product.setOilPackageSize(request.getOilPackageSize());
-        product.setFeatured(request.getFeatured() != null ? request.getFeatured() : false);
         product.setSpecifications(request.getSpecifications());
     }
 
@@ -169,6 +291,12 @@ public class ProductService {
         dto.setOilPackageSize(product.getOilPackageSize());
         dto.setFeatured(product.getFeatured());
         dto.setSpecifications(product.getSpecifications());
+        Vendor vendor = product.getVendor();
+        if (vendor != null) {
+            dto.setVendorId(vendor.getId());
+            dto.setVendorName(vendor.getStoreName());
+            dto.setVendorSlug(vendor.getSlug());
+        }
         return dto;
     }
 }

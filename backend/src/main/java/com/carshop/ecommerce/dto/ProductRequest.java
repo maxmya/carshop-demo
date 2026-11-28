@@ -36,6 +36,9 @@ public class ProductRequest {
     private Boolean featured = false;
     private String specifications;
 
+    /** Admin-only: assigns the product to a vendor. Ignored on vendor endpoints. */
+    private Long vendorId;
+
     public ProductRequest() {}
 
     public String getName() { return name; }
@@ -85,4 +88,7 @@ public class ProductRequest {
 
     public String getSpecifications() { return specifications; }
     public void setSpecifications(String specifications) { this.specifications = specifications; }
+
+    public Long getVendorId() { return vendorId; }
+    public void setVendorId(Long vendorId) { this.vendorId = vendorId; }
 }
