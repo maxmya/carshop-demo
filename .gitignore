@@ -14,5 +14,4 @@ frontend/node_modules/
 # Local environment and tool state
 .env
 .angular/
-.workbench/
 frontend/.angular/

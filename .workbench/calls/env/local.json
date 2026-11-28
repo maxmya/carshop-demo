@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "name": "local",
+  "color": "ok",
+  "askBeforeSending": false,
+  "vars": [
+    {
+      "name": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}

@@ -1,0 +1,2300 @@
+{
+  "v": 1,
+  "name": "carshop",
+  "items": [
+    {
+      "folder": "AdminController",
+      "items": [
+        {
+          "id": "c_m8f65scdgme3",
+          "name": "Get customers",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/admin/customers",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/customers\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scddsmp",
+          "name": "Get customer overview",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/admin/customers/{{id}}/overview",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/customers/{id}/overview\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Customer not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdn4yw",
+          "name": "Get vehicles summary",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/admin/vehicles/summary",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/vehicles/summary\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "AuthController",
+      "items": [
+        {
+          "id": "c_m8f65scd4em3",
+          "name": "Login",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/auth/login",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"username\": \"username\",\n  \"password\": \"password\"\n}"
+          },
+          "rules": [
+            {
+              "path": "username",
+              "type": "string",
+              "required": true,
+              "minLength": 1
+            },
+            {
+              "path": "password",
+              "type": "string",
+              "required": true,
+              "minLength": 1
+            }
+          ],
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "The body breaks one of its rules",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@Valid"
+            },
+            {
+              "status": 401,
+              "says": "Invalid username or password",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws UnauthorizedException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd15sz",
+          "name": "Register",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/auth/register",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"username\": \"username\",\n  \"email\": \"mira@example.com\",\n  \"password\": \"password\",\n  \"fullName\": \"fullName\",\n  \"phone\": \"+15550100\",\n  \"role\": \"role\"\n}"
+          },
+          "rules": [
+            {
+              "path": "username",
+              "type": "string"
+            },
+            {
+              "path": "email",
+              "type": "string"
+            },
+            {
+              "path": "password",
+              "type": "string"
+            },
+            {
+              "path": "fullName",
+              "type": "string"
+            },
+            {
+              "path": "phone",
+              "type": "string"
+            },
+            {
+              "path": "role",
+              "type": "string"
+            }
+          ],
+          "responses": [
+            {
+              "status": 201,
+              "says": "Created",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "Username is already in use",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws BadRequestException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdrcdr",
+          "name": "Bootstrap admin",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/auth/bootstrap-admin",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"username\": \"username\",\n  \"email\": \"mira@example.com\",\n  \"password\": \"password\",\n  \"fullName\": \"fullName\",\n  \"phone\": \"+15550100\",\n  \"role\": \"role\"\n}"
+          },
+          "rules": [
+            {
+              "path": "username",
+              "type": "string"
+            },
+            {
+              "path": "email",
+              "type": "string"
+            },
+            {
+              "path": "password",
+              "type": "string"
+            },
+            {
+              "path": "fullName",
+              "type": "string"
+            },
+            {
+              "path": "phone",
+              "type": "string"
+            },
+            {
+              "path": "role",
+              "type": "string"
+            }
+          ],
+          "responses": [
+            {
+              "status": 201,
+              "says": "Created",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "Administrator already exists. Public bootstrap is disabled.",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws BadRequestException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdpr0t",
+          "name": "Has admin",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/auth/has-admin",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdfb06",
+          "name": "Get current user",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/auth/me",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "User session not found",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws UnauthorizedException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "CategoryController",
+      "items": [
+        {
+          "id": "c_m8f65scd8t2x",
+          "name": "Get active categories",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/categories",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdyryh",
+          "name": "Get category by id",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/categories/{{id}}",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 404,
+              "says": "Category not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdbhwk",
+          "name": "Get all categories admin",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/admin/categories",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/categories\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd2pfx",
+          "name": "Create category",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/categories",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"id\": 0,\n  \"name\": \"name\",\n  \"nameAr\": \"nameAr\",\n  \"description\": \"description\",\n  \"icon\": \"icon\",\n  \"isActive\": false\n}"
+          },
+          "rules": [
+            {
+              "path": "id",
+              "type": "integer"
+            },
+            {
+              "path": "name",
+              "type": "string"
+            },
+            {
+              "path": "nameAr",
+              "type": "string"
+            },
+            {
+              "path": "description",
+              "type": "string"
+            },
+            {
+              "path": "icon",
+              "type": "string"
+            },
+            {
+              "path": "isActive",
+              "type": "boolean"
+            }
+          ],
+          "responses": [
+            {
+              "status": 201,
+              "says": "Created",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "Category name is required",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws BadRequestException"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/categories\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdssz3",
+          "name": "Update category",
+          "kind": "rest",
+          "method": "PUT",
+          "url": "{{baseUrl}}/api/categories/{{id}}",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"id\": 0,\n  \"name\": \"name\",\n  \"nameAr\": \"nameAr\",\n  \"description\": \"description\",\n  \"icon\": \"icon\",\n  \"isActive\": false\n}"
+          },
+          "rules": [
+            {
+              "path": "id",
+              "type": "integer"
+            },
+            {
+              "path": "name",
+              "type": "string"
+            },
+            {
+              "path": "nameAr",
+              "type": "string"
+            },
+            {
+              "path": "description",
+              "type": "string"
+            },
+            {
+              "path": "icon",
+              "type": "string"
+            },
+            {
+              "path": "isActive",
+              "type": "boolean"
+            }
+          ],
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "The body breaks one of its rules",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@Valid"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/categories/{id}\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Category not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd4p8e",
+          "name": "Delete category",
+          "kind": "rest",
+          "method": "DELETE",
+          "url": "{{baseUrl}}/api/categories/{{id}}",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/categories/{id}\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Category not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "MaintenanceController",
+      "items": [
+        {
+          "id": "c_m8f65scde6vb",
+          "name": "Get active service types",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/maintenance/service-types",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdzvcm",
+          "name": "Get all service types admin",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/admin/maintenance/service-types",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/maintenance/service-types\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scda7tx",
+          "name": "Create service type",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/admin/maintenance/service-types",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"id\": 0,\n  \"name\": \"name\",\n  \"nameAr\": \"nameAr\",\n  \"defaultIntervalDays\": 0,\n  \"defaultIntervalKm\": 0,\n  \"isActive\": false\n}"
+          },
+          "rules": [
+            {
+              "path": "id",
+              "type": "integer"
+            },
+            {
+              "path": "name",
+              "type": "string"
+            },
+            {
+              "path": "nameAr",
+              "type": "string"
+            },
+            {
+              "path": "defaultIntervalDays",
+              "type": "integer"
+            },
+            {
+              "path": "defaultIntervalKm",
+              "type": "integer"
+            },
+            {
+              "path": "isActive",
+              "type": "boolean"
+            }
+          ],
+          "responses": [
+            {
+              "status": 201,
+              "says": "Created",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "Service name is required",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws BadRequestException"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/maintenance/service-types\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdtcps",
+          "name": "Update service type",
+          "kind": "rest",
+          "method": "PUT",
+          "url": "{{baseUrl}}/api/admin/maintenance/service-types/{{id}}",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"id\": 0,\n  \"name\": \"name\",\n  \"nameAr\": \"nameAr\",\n  \"defaultIntervalDays\": 0,\n  \"defaultIntervalKm\": 0,\n  \"isActive\": false\n}"
+          },
+          "rules": [
+            {
+              "path": "id",
+              "type": "integer"
+            },
+            {
+              "path": "name",
+              "type": "string"
+            },
+            {
+              "path": "nameAr",
+              "type": "string"
+            },
+            {
+              "path": "defaultIntervalDays",
+              "type": "integer"
+            },
+            {
+              "path": "defaultIntervalKm",
+              "type": "integer"
+            },
+            {
+              "path": "isActive",
+              "type": "boolean"
+            }
+          ],
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "The body breaks one of its rules",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@Valid"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/maintenance/service-types/{id}\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Service type not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdn6s8",
+          "name": "Get my oil changes",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/oil-changes/my-records",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd1hbf",
+          "name": "Get vehicle oil changes",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/oil-changes/vehicle/{{vehicleId}}",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdcptx",
+          "name": "Create oil change",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/oil-changes/records",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"vehicleId\": 0,\n  \"oilProductId\": 0,\n  \"oilBrand\": \"oilBrand\",\n  \"oilViscosity\": \"oilViscosity\",\n  \"changeDate\": \"2026-01-31\",\n  \"mileageAtChange\": 0,\n  \"nextDate\": \"2026-01-31\",\n  \"nextMileage\": 0,\n  \"notes\": \"notes\"\n}"
+          },
+          "rules": [
+            {
+              "path": "vehicleId",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "path": "oilProductId",
+              "type": "integer"
+            },
+            {
+              "path": "oilBrand",
+              "type": "string"
+            },
+            {
+              "path": "oilViscosity",
+              "type": "string"
+            },
+            {
+              "path": "changeDate",
+              "type": "string",
+              "required": true,
+              "format": "date"
+            },
+            {
+              "path": "mileageAtChange",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "path": "nextDate",
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "path": "nextMileage",
+              "type": "integer"
+            },
+            {
+              "path": "notes",
+              "type": "string"
+            }
+          ],
+          "responses": [
+            {
+              "status": 201,
+              "says": "Created",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "The body breaks one of its rules",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@Valid"
+            },
+            {
+              "status": 404,
+              "says": "Vehicle not found or unauthorized for ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdk43s",
+          "name": "Create oil change admin",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/admin/oil-changes/records",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"vehicleId\": 0,\n  \"oilProductId\": 0,\n  \"oilBrand\": \"oilBrand\",\n  \"oilViscosity\": \"oilViscosity\",\n  \"changeDate\": \"2026-01-31\",\n  \"mileageAtChange\": 0,\n  \"nextDate\": \"2026-01-31\",\n  \"nextMileage\": 0,\n  \"notes\": \"notes\"\n}"
+          },
+          "rules": [
+            {
+              "path": "vehicleId",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "path": "oilProductId",
+              "type": "integer"
+            },
+            {
+              "path": "oilBrand",
+              "type": "string"
+            },
+            {
+              "path": "oilViscosity",
+              "type": "string"
+            },
+            {
+              "path": "changeDate",
+              "type": "string",
+              "required": true,
+              "format": "date"
+            },
+            {
+              "path": "mileageAtChange",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "path": "nextDate",
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "path": "nextMileage",
+              "type": "integer"
+            },
+            {
+              "path": "notes",
+              "type": "string"
+            }
+          ],
+          "responses": [
+            {
+              "status": 201,
+              "says": "Created",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "The body breaks one of its rules",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@Valid"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/oil-changes/records\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Vehicle not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd2f8c",
+          "name": "Get my maintenance records",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/maintenance/my-records",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdqtab",
+          "name": "Get vehicle maintenance records",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/maintenance/vehicle/{{vehicleId}}",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd7vsr",
+          "name": "Create maintenance record",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/maintenance/records",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"vehicleId\": 0,\n  \"serviceTypeId\": 0,\n  \"lastDate\": \"2026-01-31\",\n  \"lastMileage\": 0,\n  \"nextDate\": \"2026-01-31\",\n  \"nextMileage\": 0,\n  \"notes\": \"notes\"\n}"
+          },
+          "rules": [
+            {
+              "path": "vehicleId",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "path": "serviceTypeId",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "path": "lastDate",
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "path": "lastMileage",
+              "type": "integer"
+            },
+            {
+              "path": "nextDate",
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "path": "nextMileage",
+              "type": "integer"
+            },
+            {
+              "path": "notes",
+              "type": "string"
+            }
+          ],
+          "responses": [
+            {
+              "status": 201,
+              "says": "Created",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "The body breaks one of its rules",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@Valid"
+            },
+            {
+              "status": 404,
+              "says": "Vehicle not found or unauthorized for ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd5krc",
+          "name": "Create maintenance record admin",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/admin/maintenance/records",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"vehicleId\": 0,\n  \"serviceTypeId\": 0,\n  \"lastDate\": \"2026-01-31\",\n  \"lastMileage\": 0,\n  \"nextDate\": \"2026-01-31\",\n  \"nextMileage\": 0,\n  \"notes\": \"notes\"\n}"
+          },
+          "rules": [
+            {
+              "path": "vehicleId",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "path": "serviceTypeId",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "path": "lastDate",
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "path": "lastMileage",
+              "type": "integer"
+            },
+            {
+              "path": "nextDate",
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "path": "nextMileage",
+              "type": "integer"
+            },
+            {
+              "path": "notes",
+              "type": "string"
+            }
+          ],
+          "responses": [
+            {
+              "status": 201,
+              "says": "Created",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "The body breaks one of its rules",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@Valid"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/maintenance/records\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Vehicle not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scda396",
+          "name": "Get my reminders",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/reminders/my-reminders",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdtrzh",
+          "name": "Trigger reminder sweep",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/admin/reminders/trigger",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/reminders/trigger\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "OrderController",
+      "items": [
+        {
+          "id": "c_m8f65scd1rm1",
+          "name": "Create order",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/orders",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"customerName\": \"customerName\",\n  \"customerPhone\": \"+15550100\",\n  \"deliveryAddress\": \"deliveryAddress\",\n  \"orderNotes\": \"orderNotes\",\n  \"items\": [\n    {\n      \"productId\": 0,\n      \"quantity\": 0\n    }\n  ]\n}"
+          },
+          "rules": [
+            {
+              "path": "customerName",
+              "type": "string",
+              "required": true,
+              "minLength": 1
+            },
+            {
+              "path": "customerPhone",
+              "type": "string",
+              "required": true,
+              "minLength": 1
+            },
+            {
+              "path": "deliveryAddress",
+              "type": "string"
+            },
+            {
+              "path": "orderNotes",
+              "type": "string"
+            },
+            {
+              "path": "items",
+              "type": "array",
+              "required": true
+            },
+            {
+              "path": "items[].productId",
+              "type": "integer"
+            },
+            {
+              "path": "items[].quantity",
+              "type": "integer"
+            }
+          ],
+          "responses": [
+            {
+              "status": 201,
+              "says": "Created",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "Cannot create an empty order",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws BadRequestException"
+            },
+            {
+              "status": 404,
+              "says": "Customer not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdpmd1",
+          "name": "Get my orders",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/orders/my-orders",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd3g97",
+          "name": "Get my order by id",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/orders/{{id}}",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 404,
+              "says": "Order not found or access unauthorized for ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd99y4",
+          "name": "Get all orders admin",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/admin/orders",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/orders\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd7nh4",
+          "name": "Get order by id admin",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/admin/orders/{{id}}",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/orders/{id}\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Order not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdqsnb",
+          "name": "Update order status",
+          "kind": "rest",
+          "method": "PATCH",
+          "url": "{{baseUrl}}/api/admin/orders/{{id}}/status",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"key\": \"string\"\n}"
+          },
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/orders/{id}/status\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Order not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "ProductController",
+      "items": [
+        {
+          "id": "c_m8f65scd2kdk",
+          "name": "Get active products",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/products",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdfwcx",
+          "name": "Get product by id",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/products/{{id}}",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 404,
+              "says": "Product not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdwwc4",
+          "name": "Search products",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/products/search?q",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdsxmz",
+          "name": "Get products by category",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/products/category/{{categoryId}}",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd3g58",
+          "name": "Get featured products",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/products/featured",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdrkr1",
+          "name": "Get active oil products",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/products/oils",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdfa5c",
+          "name": "Get all products admin",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/admin/products",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/products\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdykcw",
+          "name": "Create product",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/products",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"name\": \"name\",\n  \"nameAr\": \"nameAr\",\n  \"description\": \"description\",\n  \"price\": 0.01,\n  \"imageUrl\": \"https://example.com\",\n  \"categoryId\": 0,\n  \"brand\": \"brand\",\n  \"partNumber\": \"partNumber\",\n  \"oemNumber\": \"oemNumber\",\n  \"stockQuantity\": 0,\n  \"isActive\": false,\n  \"isOil\": false,\n  \"oilViscosity\": \"oilViscosity\",\n  \"oilPackageSize\": \"oilPackageSize\",\n  \"featured\": false,\n  \"specifications\": \"specifications\"\n}"
+          },
+          "rules": [
+            {
+              "path": "name",
+              "type": "string",
+              "required": true,
+              "minLength": 1
+            },
+            {
+              "path": "nameAr",
+              "type": "string"
+            },
+            {
+              "path": "description",
+              "type": "string"
+            },
+            {
+              "path": "price",
+              "type": "number",
+              "required": true,
+              "minimum": 0.01
+            },
+            {
+              "path": "imageUrl",
+              "type": "string"
+            },
+            {
+              "path": "categoryId",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "path": "brand",
+              "type": "string"
+            },
+            {
+              "path": "partNumber",
+              "type": "string"
+            },
+            {
+              "path": "oemNumber",
+              "type": "string"
+            },
+            {
+              "path": "stockQuantity",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "path": "isActive",
+              "type": "boolean"
+            },
+            {
+              "path": "isOil",
+              "type": "boolean"
+            },
+            {
+              "path": "oilViscosity",
+              "type": "string"
+            },
+            {
+              "path": "oilPackageSize",
+              "type": "string"
+            },
+            {
+              "path": "featured",
+              "type": "boolean"
+            },
+            {
+              "path": "specifications",
+              "type": "string"
+            }
+          ],
+          "responses": [
+            {
+              "status": 201,
+              "says": "Created",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "The body breaks one of its rules",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@Valid"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/products\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Category not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdqcdn",
+          "name": "Update product",
+          "kind": "rest",
+          "method": "PUT",
+          "url": "{{baseUrl}}/api/products/{{id}}",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"name\": \"name\",\n  \"nameAr\": \"nameAr\",\n  \"description\": \"description\",\n  \"price\": 0.01,\n  \"imageUrl\": \"https://example.com\",\n  \"categoryId\": 0,\n  \"brand\": \"brand\",\n  \"partNumber\": \"partNumber\",\n  \"oemNumber\": \"oemNumber\",\n  \"stockQuantity\": 0,\n  \"isActive\": false,\n  \"isOil\": false,\n  \"oilViscosity\": \"oilViscosity\",\n  \"oilPackageSize\": \"oilPackageSize\",\n  \"featured\": false,\n  \"specifications\": \"specifications\"\n}"
+          },
+          "rules": [
+            {
+              "path": "name",
+              "type": "string",
+              "required": true,
+              "minLength": 1
+            },
+            {
+              "path": "nameAr",
+              "type": "string"
+            },
+            {
+              "path": "description",
+              "type": "string"
+            },
+            {
+              "path": "price",
+              "type": "number",
+              "required": true,
+              "minimum": 0.01
+            },
+            {
+              "path": "imageUrl",
+              "type": "string"
+            },
+            {
+              "path": "categoryId",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "path": "brand",
+              "type": "string"
+            },
+            {
+              "path": "partNumber",
+              "type": "string"
+            },
+            {
+              "path": "oemNumber",
+              "type": "string"
+            },
+            {
+              "path": "stockQuantity",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "path": "isActive",
+              "type": "boolean"
+            },
+            {
+              "path": "isOil",
+              "type": "boolean"
+            },
+            {
+              "path": "oilViscosity",
+              "type": "string"
+            },
+            {
+              "path": "oilPackageSize",
+              "type": "string"
+            },
+            {
+              "path": "featured",
+              "type": "boolean"
+            },
+            {
+              "path": "specifications",
+              "type": "string"
+            }
+          ],
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "The body breaks one of its rules",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@Valid"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/products/{id}\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Product not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdfwek",
+          "name": "Update stock",
+          "kind": "rest",
+          "method": "PATCH",
+          "url": "{{baseUrl}}/api/products/{{id}}/stock",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"key\": 0\n}"
+          },
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "Stock quantity cannot be negative",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws BadRequestException"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/products/{id}/stock\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Product not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdyx19",
+          "name": "Toggle active",
+          "kind": "rest",
+          "method": "PATCH",
+          "url": "{{baseUrl}}/api/products/{{id}}/status",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"key\": false\n}"
+          },
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/products/{id}/status\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Product not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd7xd9",
+          "name": "Delete product",
+          "kind": "rest",
+          "method": "DELETE",
+          "url": "{{baseUrl}}/api/products/{{id}}",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/products/{id}\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 404,
+              "says": "Product not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "VehicleController",
+      "items": [
+        {
+          "id": "c_m8f65scdhbyp",
+          "name": "Get my vehicles",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/vehicles",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdwwp9",
+          "name": "Get my vehicle by id",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/vehicles/{{id}}",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 404,
+              "says": "Vehicle not found or unauthorized for ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdrvhg",
+          "name": "Create vehicle",
+          "kind": "rest",
+          "method": "POST",
+          "url": "{{baseUrl}}/api/vehicles",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"make\": \"make\",\n  \"model\": \"model\",\n  \"modelYear\": 0,\n  \"currentMileage\": 0,\n  \"plateNumber\": \"plateNumber\",\n  \"nickname\": \"nickname\"\n}"
+          },
+          "rules": [
+            {
+              "path": "make",
+              "type": "string",
+              "required": true,
+              "minLength": 1
+            },
+            {
+              "path": "model",
+              "type": "string",
+              "required": true,
+              "minLength": 1
+            },
+            {
+              "path": "modelYear",
+              "type": "integer"
+            },
+            {
+              "path": "currentMileage",
+              "type": "integer"
+            },
+            {
+              "path": "plateNumber",
+              "type": "string"
+            },
+            {
+              "path": "nickname",
+              "type": "string"
+            }
+          ],
+          "responses": [
+            {
+              "status": 201,
+              "says": "Created",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "The body breaks one of its rules",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@Valid"
+            },
+            {
+              "status": 404,
+              "says": "Customer not found with ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scd05m3",
+          "name": "Update vehicle",
+          "kind": "rest",
+          "method": "PUT",
+          "url": "{{baseUrl}}/api/vehicles/{{id}}",
+          "body": {
+            "type": "json",
+            "text": "{\n  \"make\": \"make\",\n  \"model\": \"model\",\n  \"modelYear\": 0,\n  \"currentMileage\": 0,\n  \"plateNumber\": \"plateNumber\",\n  \"nickname\": \"nickname\"\n}"
+          },
+          "rules": [
+            {
+              "path": "make",
+              "type": "string",
+              "required": true,
+              "minLength": 1
+            },
+            {
+              "path": "model",
+              "type": "string",
+              "required": true,
+              "minLength": 1
+            },
+            {
+              "path": "modelYear",
+              "type": "integer"
+            },
+            {
+              "path": "currentMileage",
+              "type": "integer"
+            },
+            {
+              "path": "plateNumber",
+              "type": "string"
+            },
+            {
+              "path": "nickname",
+              "type": "string"
+            }
+          ],
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 400,
+              "says": "The body breaks one of its rules",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@Valid"
+            },
+            {
+              "status": 404,
+              "says": "Vehicle not found or unauthorized for ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scday3t",
+          "name": "Delete vehicle",
+          "kind": "rest",
+          "method": "DELETE",
+          "url": "{{baseUrl}}/api/vehicles/{{id}}",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 404,
+              "says": "Vehicle not found or unauthorized for ID: ",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "throws ResourceNotFoundException"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        },
+        {
+          "id": "c_m8f65scdr324",
+          "name": "Get all vehicles admin",
+          "kind": "rest",
+          "method": "GET",
+          "url": "{{baseUrl}}/api/admin/vehicles",
+          "responses": [
+            {
+              "status": 200,
+              "says": "OK",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "the return type"
+            },
+            {
+              "status": 401,
+              "says": "Not signed in",
+              "body": "{\n  \"timestamp\": \"2026-01-31T09:30:00.000+00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"path\": \"/api/admin/vehicles\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 403,
+              "says": "Signed in, but not hasRole('ADMIN')",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "@PreAuthorize"
+            },
+            {
+              "status": 500,
+              "says": "Something failed on the server",
+              "body": "{\n  \"success\": false,\n  \"message\": \"message\",\n  \"data\": null,\n  \"timestamp\": \"timestamp\"\n}",
+              "from": "any endpoint"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

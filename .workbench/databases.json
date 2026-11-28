@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "connections": [
+    {
+      "id": "autoparts_db-local",
+      "name": "autoparts_db-local",
+      "engine": "postgres",
+      "reach": "host",
+      "host": "localhost",
+      "port": 5433,
+      "database": "autoparts_db",
+      "user": "postgres",
+      "askRisky": true,
+      "rowLimit": 500
+    }
+  ]
+}
