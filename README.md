@@ -1,5 +1,21 @@
 # Automotive Spare Parts E-Commerce & Workshop Management System
 
+[![CI](https://github.com/maxmya/carshop-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/maxmya/carshop-demo/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/maxmya/carshop-demo)](https://github.com/maxmya/carshop-demo/releases)
+
+## Quick start
+
+```bash
+cp .env.example .env        # then change the passwords
+docker compose up -d --build
+```
+
+| Service  | URL                          |
+|----------|------------------------------|
+| Web app  | http://localhost:8081        |
+| API      | http://localhost:8080/api    |
+| Postgres | localhost:5433               |
+
 ## Architectural Reference and Technical Documentation
 
 ---
