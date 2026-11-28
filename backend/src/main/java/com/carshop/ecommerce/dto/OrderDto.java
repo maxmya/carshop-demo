@@ -1,5 +1,6 @@
 package com.carshop.ecommerce.dto;
 
+import com.carshop.ecommerce.entity.ItemFulfillmentStatus;
 import com.carshop.ecommerce.entity.OrderStatus;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -17,8 +18,13 @@ public class OrderDto {
     private String orderNotes;
     private List<OrderItemDto> items;
     private LocalDateTime createdAt;
+    /** Sum of this vendor's lines only; set on vendor-scoped views, null otherwise. */
+    private BigDecimal vendorSubtotal;
 
     public OrderDto() {}
+
+    public BigDecimal getVendorSubtotal() { return vendorSubtotal; }
+    public void setVendorSubtotal(BigDecimal vendorSubtotal) { this.vendorSubtotal = vendorSubtotal; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -60,6 +66,9 @@ public class OrderDto {
         private Integer quantity;
         private BigDecimal unitPrice;
         private BigDecimal totalPrice;
+        private Long vendorId;
+        private String vendorName;
+        private ItemFulfillmentStatus fulfillmentStatus;
 
         public OrderItemDto() {}
 
@@ -89,5 +98,14 @@ public class OrderDto {
 
         public BigDecimal getTotalPrice() { return totalPrice; }
         public void setTotalPrice(BigDecimal totalPrice) { this.totalPrice = totalPrice; }
+
+        public Long getVendorId() { return vendorId; }
+        public void setVendorId(Long vendorId) { this.vendorId = vendorId; }
+
+        public String getVendorName() { return vendorName; }
+        public void setVendorName(String vendorName) { this.vendorName = vendorName; }
+
+        public ItemFulfillmentStatus getFulfillmentStatus() { return fulfillmentStatus; }
+        public void setFulfillmentStatus(ItemFulfillmentStatus fulfillmentStatus) { this.fulfillmentStatus = fulfillmentStatus; }
     }
 }
