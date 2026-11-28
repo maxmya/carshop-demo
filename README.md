@@ -438,3 +438,5 @@ On first startup with an empty database:
 - **Author**: Mahmoud Aref
 - **Email**: `mahmoud.3aaref@gmail.com`
 - **License**: All rights reserved. Proprietary enterprise software.
+
+> Draft: screenshots of the admin dashboard go here.
